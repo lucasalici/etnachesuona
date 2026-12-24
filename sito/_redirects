@@ -1,0 +1,3 @@
+# La pagina chiede le scosse a /api/scosse.
+# Netlify gira la domanda al servizio dell'INGV e riporta la risposta, con gli stessi parametri.
+/api/scosse  https://webservices.ingv.it/fdsnws/event/1/query  200

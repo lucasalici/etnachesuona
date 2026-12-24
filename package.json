@@ -1,0 +1,14 @@
+{
+  "name": "etna-che-suona",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Le scosse dell'Etna diventano un brano e una stampa che si muove.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "aggiorna": "node scripts/aggiorna-dati.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
