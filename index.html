@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Etna che suona</title>
+<meta name="description" content="Le scosse dell'Etna diventano un brano ambient e una stampa che si muove. Scegli i giorni, gli strumenti, il ritmo e lo stile, suona la stampa con le dita e scarica l'immagine.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="L'Etna che suona">
+<meta property="og:description" content="Le scosse dell'Etna diventano un brano ambient e una stampa che si muove.">
+<meta property="og:url" content="https://lucasalici.github.io/etnachesuona/">
+<meta property="og:image" content="https://lucasalici.github.io/etnachesuona/anteprima.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Il profilo dell'Etna disegnato a linee arancio su fondo nero, con un sole giallo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Etna che suona">
+<link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+
+<main id="palco">
+  <div id="testa">
+    <h1>L'Etna che suona</h1>
+    <p id="intro"></p>
+  </div>
+
+  <div id="vetrina">
+    <canvas id="stampa" role="img" aria-label="La stampa del periodo scelto"></canvas>
+    <p id="invito">Tocca la stampa per suonarla</p>
+    <div id="sotto">
+      <button id="ascolta-qui" class="vuoto" type="button">Ascolta</button>
+      <button id="intero" class="vuoto" type="button" aria-pressed="false">Schermo intero</button>
+    </div>
+  </div>
+
+  <div id="azioni">
+    <button id="ascolta" type="button">Ascolta</button>
+    <button id="mescola" class="vuoto" type="button">Mescola</button>
+    <p id="adesso" aria-live="polite"></p>
+  </div>
+
+  <div id="comandi">
+    <section id="p-giorni" aria-label="Giorni">
+      <h2>Giorni</h2>
+      <p id="arco"></p>
+      <div id="tempo" role="slider" tabindex="0" aria-label="Giorni da suonare" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <canvas id="storia"></canvas>
+      </div>
+      <div class="scelte" id="lunghezze" role="group" aria-label="Lunghezza del periodo"></div>
+      <p class="nota">Ogni barra è un giorno. Trascina il riquadro giallo per scegliere.</p>
+      <p class="nota" id="stato-dati" role="status"></p>
+    </section>
+
+    <section id="p-musica" aria-label="Musica">
+      <h2>Musica</h2>
+      <div class="campo">Primo strumento<div class="scelte" id="strumenti" role="group" aria-label="Primo strumento"></div></div>
+      <p class="nota" id="nota-strumenti" hidden></p>
+      <div class="campo secondo">Secondo strumento<div class="scelte" id="secondi" role="group" aria-label="Secondo strumento"></div></div>
+      <div class="campo secondo">Ritmo<div class="scelte" id="ritmi" role="group" aria-label="Ritmo"></div></div>
+      <p class="nota" id="nota-ritmo" hidden></p>
+      <div class="campi secondo">
+        <div class="campo">Durata<div class="scelte" id="durate" role="group" aria-label="Durata del brano"></div></div>
+        <div class="campo">Alla fine<div class="scelte"><button id="ripeti" type="button" aria-pressed="false">Ripeti</button></div></div>
+      </div>
+    </section>
+
+    <section id="p-stampa" aria-label="Stampa">
+      <h2>Stampa</h2>
+      <div id="stili" role="radiogroup" aria-label="Stile della stampa"></div>
+      <p class="nota" id="nota-stile"></p>
+      <div class="campo secondo">Fondo<div class="scelte tinte" id="fondi" role="group" aria-label="Colore: fondo"></div></div>
+      <div class="campo secondo">Disegno<div class="scelte tinte" id="disegni" role="group" aria-label="Colore: disegno"></div></div>
+      <div class="campo secondo">Scosse<div class="scelte tinte" id="scosse-colore" role="group" aria-label="Colore: scosse"></div></div>
+      <p class="nota" id="nota-colori" hidden></p>
+      <div class="campi secondo">
+        <div class="campo">Formato<div class="scelte" id="formati" role="group" aria-label="Formato della stampa"></div></div>
+        <div class="campo">Movimento<div class="scelte">
+          <button id="varia" type="button">Altra variazione</button>
+          <button id="giro" type="button" aria-pressed="false">Giro degli stili</button>
+        </div></div>
+      </div>
+    </section>
+
+    <section id="p-scarica" aria-label="Scarica">
+      <h2>Scarica</h2>
+      <div class="due" id="bottoni-scarica">
+        <button id="immagine" class="vuoto" type="button">Scarica l'immagine</button>
+        <button id="brano" class="vuoto" type="button">Scarica il brano</button>
+      </div>
+      <p class="nota" id="nota-scarica" role="status"></p>
+    </section>
+  </div>
+</main>
+
+<!-- La spia: quando la stampa esce dallo schermo mentre si muove, resta visibile qui in piccolo. -->
+<div id="spia" hidden>
+  <button id="spia-torna" type="button" aria-label="Torna alla stampa"><canvas id="spia-tela"></canvas></button>
+  <button id="spia-ferma" type="button">Ferma</button>
+</div>
+
+<section class="fascia perla" aria-labelledby="t-etna">
+  <div>
+    <h2 id="t-etna">Il battito dell'Etna</h2>
+    <div class="colonne">
+      <div>
+        <h3>Una montagna abitata</h3>
+        <p>A Catania la chiamano 'a Muntagna. Sui suoi fianchi vive <a href="https://www.ingv.it/en/etna" target="_blank" rel="noopener">quasi un milione di persone</a>. Le sue eruzioni sono <a href="https://whc.unesco.org/en/list/1427" target="_blank" rel="noopener">documentate da almeno 2.700 anni</a> e dal 2013 è Patrimonio dell'umanità.</p>
+        <p>Boris Behncke, vulcanologo dell'INGV, <a href="https://newsletter.ingv.it/newsletter-ingv-special-number-esplorare-le-isole-eolie-laboratorio-ingv-di-vulcani/etna-e-stromboli-i-due-giganti-siciliani-allo-specchio" target="_blank" rel="noopener">la racconta così</a>: «una sorta di grande mamma siciliana, un po' brontolona».</p>
+      </div>
+      <div>
+        <h3>Un vulcano attivo</h3>
+        <p>È <a href="https://whc.unesco.org/en/list/1427" target="_blank" rel="noopener">uno dei più attivi del mondo</a>. Per lo più la sua lava scorre: le eruzioni sono <a href="https://www.ingv.it/en/etna" target="_blank" rel="noopener">soprattutto effusive e stromboliane</a>. Alza anche fontane di lava e nubi di cenere: nell'agosto 2026 a Catania sono stati <a href="https://www.geopop.it/cose-il-tremore-vulcanico-delletna-causato-dalla-risalita-di-magma-e-quali-valori-mostra-il-grafico-ingv/" target="_blank" rel="noopener">cancellati o dirottati centinaia di voli</a>.</p>
+        <p>Per <a href="https://www.lasicilia.it/news/cronaca/3066691/conoscere-l-etna-per-non-temerlo-il-vulcanologo-behncke-contro-le-fake-news.html" target="_blank" rel="noopener">Behncke</a> il vecchio soprannome di «gigante buono» non regge più. Nei <a href="https://www.ct.ingv.it/joomlatools-files/docman-files/multidisciplinari/BollettinoSettimanaleEtna20260811.pdf" target="_blank" rel="noopener">bollettini dell'INGV</a> c'è scritto che la pericolosità non è mai nulla.</p>
+      </div>
+      <div>
+        <h3>Il suo battito</h3>
+        <p>Sotto l'Etna c'è una vibrazione che non si ferma mai. I vulcanologi la chiamano <a href="https://www.geopop.it/cose-il-tremore-vulcanico-delletna-causato-dalla-risalita-di-magma-e-quali-valori-mostra-il-grafico-ingv/" target="_blank" rel="noopener">tremore vulcanico</a>: la producono il magma e i gas che risalgono i condotti, un po' come l'acqua che gorgoglia nei tubi del riscaldamento. Molti la chiamano il respiro del vulcano. Qui la chiamiamo battito. L'idea è fare musica con la natura: questo battito, la lava che ribolle e che esce. Ogni nota è un terremoto vero, registrato dall'INGV.</p>
+        <p>L'INGV la misura tra 0,5 e 2,5 oscillazioni al secondo. La musica di questa pagina va a 90 battiti al minuto, cioè 1,5 al secondo: al centro di quella fascia. È una scelta musicale: il tremore vero non entra nei dati.</p>
+      </div>
+    </div>
+
+    <div class="danni">
+      <h3>Quando la terra ha fatto danni</h3>
+      <p>I fianchi dell'Etna sono attraversati da <a href="https://www.ingv.it/en/etna" target="_blank" rel="noopener">faglie che passano sotto zone molto abitate</a>, e quello orientale si sposta di qualche centimetro l'anno. I terremoti che ne nascono partono spesso vicino alla superficie: quello del 2018 a meno di un chilometro. Il <a href="https://emidius.mi.ingv.it/ASMI/study/CMTE" target="_blank" rel="noopener">catalogo dei terremoti etnei</a> dell'INGV ne elenca 1.810 tra il 1631 e il 2013. Cinque tra i più gravi dal 1914 a oggi:</p>
+      <ul id="forti">
+        <li><a href="https://emidius.mi.ingv.it/ASMI/study/PATIM985" target="_blank" rel="noopener">8 maggio 1914, Linera</a><span>Il più forte conosciuto sulla faglia di Santa Tecla. Distrusse il paese e le località intorno.</span></li>
+        <li><a href="https://link.springer.com/article/10.1007/s10950-026-10382-8" target="_blank" rel="noopener">19 marzo 1952, Linera</a><span>Di nuovo sulla stessa faglia: due morti, sessanta feriti, duemila persone senza casa.</span></li>
+        <li><a href="https://nhess.copernicus.org/articles/16/2443/2016/" target="_blank" rel="noopener">19 e 25 ottobre 1984, Zafferana Etnea</a><span>Un morto e dodici feriti. Danni gravi tra Zafferana e Acireale.</span></li>
+        <li><a href="https://emidius.mi.ingv.it/ASMI/event/20021029_1002_000" target="_blank" rel="noopener">29 ottobre 2002, Santa Venerina</a><span>Più di ottanta scosse in un giorno. Centinaia di edifici inagibili tra Santa Venerina, Zafferana e Acireale.</span></li>
+        <li><a href="https://www.ingv.it/en/urp-press/Press-office/press-notes/the-earthquake-on-Etna-on-26-December-and-the-rupture-of-the-Fiandaca-fault" target="_blank" rel="noopener">26 dicembre 2018, Fleri</a><span>Magnitudo 4,9: il più energetico sull'Etna in settant'anni. <a href="https://www.lasicilia.it/news/catania/827090/terremoto-a-catania-paura-per-una-scossa-di-4-8-28-feriti-e-almeno-600-sfollati.html" target="_blank" rel="noopener">28 feriti e almeno 600 persone fuori casa</a>.</span></li>
+      </ul>
+      <p>Per rispetto di chi li ha vissuti, qui le scosse da magnitudo 3,5 in su non diventano musica. Il brano tace per qualche secondo e sulla stampa resta un cerchio vuoto.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fascia" aria-labelledby="t-elenco">
+  <div>
+    <h2 id="t-elenco">Le scosse, una per una</h2>
+    <p id="nota-elenco">Tocca una riga per sentire la sua nota. Il numero grande è la magnitudo.</p>
+    <ul id="righe"></ul>
+  </div>
+</section>
+
+<section class="fascia arancio" aria-labelledby="t-come">
+  <div>
+    <h2 id="t-come">Come si leggono</h2>
+    <div class="colonne">
+      <div>
+        <h3>Dai dati</h3>
+        <p>Il giorno e l'ora decidono quando arriva la nota. La profondità decide l'altezza: più la scossa è profonda, più la nota è grave. La magnitudo decide il volume e il numero di echi. Il fianco del vulcano decide il lato: a ovest la senti a sinistra, a est a destra.</p>
+        <p>Nella stampa valgono le stesse regole. Il giorno è la posizione da sinistra a destra, la profondità quella dall'alto in basso, la magnitudo la grandezza del segno. Da magnitudo 2 in su il segno prende il colore più acceso.</p>
+      </div>
+      <div>
+        <h3>Scelte artistiche</h3>
+        <p>La scala musicale, gli strumenti, i ritmi, il respiro di fondo e gli echi. Per stare a tempo, ogni nota si sposta al massimo di un dodicesimo di secondo.</p>
+        <p>Nella stampa, il profilo della montagna, il sole, i nove stili e il modo in cui si muovono.</p>
+        <p>Non è uno strumento scientifico né di allerta.</p>
+      </div>
+      <div>
+        <h3>Da suonare</h3>
+        <p>Mentre il brano va puoi cambiare strumenti e ritmo senza fermarlo, e le note che suoni tu cadono a tempo.</p>
+        <p>La barra spaziatrice fa partire e ferma il brano.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="fascia">
+  <div>
+    <p>Dati: <a href="https://terremoti.ingv.it/" target="_blank" rel="noopener">Istituto Nazionale di Geofisica e Vulcanologia</a>, Osservatorio Nazionale Terremoti, con licenza CC BY 4.0. Gli orari sono nel tempo universale.</p>
+    <p>Caratteri: Big Shoulders Display e Instrument Sans, con licenza OFL.</p>
+  </div>
+</footer>
+
+<script src="data/scosse.js"></script>
+<script src="js/dati.js"></script>
+<script src="js/partitura.js"></script>
+<script src="js/suono.js"></script>
+<script src="js/stampa.js"></script>
+<script src="js/stili-arte.js"></script>
+<script src="js/app.js"></script>
+<script src="js/schermo.js"></script>
+</body>
+</html>
