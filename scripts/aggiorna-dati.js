@@ -6,7 +6,7 @@
      node scripts/aggiorna-dati.js
 
    Se l'INGV non risponde, il file di prima resta com'è e lo script finisce senza errore:
-   così una pubblicazione su Netlify non si blocca per questo.
+   così una pubblicazione non si blocca per questo.
 
    Variabili facoltative:
      ETNA_GIORNI    quanti giorni includere (30 se manca: sono quelli che la pagina mostra)

@@ -8,8 +8,8 @@
   const VISTA = 30;   // i giorni sulla linea del tempo: sempre gli ultimi trenta
   const LUNGHEZZE = [[7, '1 settimana'], [14, '2 settimane'], [30, '1 mese']];
   const DURATE = [[30, '30 secondi'], [60, '1 minuto'], [120, '2 minuti']];
-  // Dove chiedere le scosse: prima il passaggio del sito (su Netlify), poi l'INGV direttamente.
-  const BASI = ['api/scosse', Etna.SERVIZIO];
+  // Dove chiedere le scosse: l'INGV, direttamente.
+  const BASI = [Etna.SERVIZIO];
   const VOCI = { campana: 'la campana', corda: 'la corda', tamburo: 'il tamburo', coro: 'il coro', legno: 'il legno', carillon: 'il carillon',
     piano: 'il piano elettrico', sintesi: 'il synth acido', velluto: 'il synth morbido', quadra: "l'onda quadra" };
   const senzaArticolo = (voce) => VOCI[voce].replace(/^(il |la |l')/, '');

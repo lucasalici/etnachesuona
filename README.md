@@ -4,18 +4,16 @@ Le scosse registrate sull'Etna negli ultimi trenta giorni diventano un brano amb
 
 I dati sono dell'INGV, Osservatorio Nazionale Terremoti. Non è uno strumento scientifico né di allerta.
 
-## Metterlo online con Netlify
+## Metterlo online con GitHub Pages
 
-**Senza GitHub.** Trascina la cartella `sito` nella pagina dei deploy di Netlify. Non c'è niente da compilare: sono file HTML, CSS e JavaScript.
-
-**Con GitHub.** Carica tutto il progetto in un repository e collegalo a Netlify. Il file `netlify.toml` dice già di pubblicare la cartella `sito` e, a ogni pubblicazione, di rinfrescare le scosse incluse con `scripts/aggiorna-dati.js`.
+Nel repository apri **Settings > Pages** e in **Source** scegli **GitHub Actions**. Il file `.github/workflows/pages.yml` pubblica la cartella `sito` a ogni modifica e una volta al giorno, dopo aver rinfrescato le scosse incluse. Non c'è niente da compilare.
 
 Per provarlo sul computer basta aprire `sito/index.html` con un doppio clic.
 
 ## Da dove arrivano le scosse
 
 1. Dentro il sito c'è `sito/data/scosse.js`, con trenta giorni già pronti. La pagina parte da lì, anche senza rete.
-2. All'apertura la pagina chiede all'INGV solo i giorni che mancano fino a ieri. Su Netlify la richiesta passa da `/api/scosse`, che il file `sito/_redirects` gira al servizio dell'INGV. Altrove la pagina prova a chiedere all'INGV direttamente.
+2. All'apertura la pagina chiede all'INGV solo i giorni che mancano fino a ieri.
 3. Se la richiesta non riesce, la pagina resta sui giorni che ha e lo scrive sotto la linea del tempo. Il browser tiene da parte l'ultimo mese che ha visto e alla visita dopo riparte da lì.
 
 La linea del tempo mostra sempre e solo gli ultimi trenta giorni. Lo storico di un anno, le frecce per cambiare anno e il caricamento di un file a mano non ci sono più.
@@ -93,11 +91,9 @@ Su un telefono la pagina si può aggiungere alla schermata iniziale e si apre co
       fonts/              i caratteri, con le loro licenze
       icone/              le icone per il telefono
       app.webmanifest     nome, colori e icone della pagina quando è un'app
-      _redirects          il passaggio /api/scosse verso l'INGV (Netlify)
-      _headers            intestazioni di sicurezza e memoria dei caratteri (Netlify)
     scripts/aggiorna-dati.js
     test/                 le prove automatiche
-    netlify.toml
+    .github/workflows/    la pubblicazione su GitHub Pages
 
 ## Cambiare le cose
 
@@ -117,7 +113,7 @@ Quarantuno prove su lettura dei dati, partitura, modelli della stampa e script d
 
 ## Cosa non è stato provato
 
-- La pubblicazione vera su Netlify e il passaggio `/api/scosse` verso l'INGV. In sviluppo la pagina è stata provata contro un servizio finto in locale, con lo stesso formato di risposta.
+- La pubblicazione vera su GitHub Pages. In sviluppo la pagina è stata provata contro un servizio finto in locale, con lo stesso formato di risposta.
 - La richiesta diretta dal browser all'INGV, che dipende dai permessi del loro servizio.
 - Il suono è stato misurato (volume, tempi, equilibrio tra le fasce di frequenza, assenza di distorsione), non ascoltato. Vale soprattutto per il carattere ambient e per l'impasto tra primo e secondo strumento: i volumi relativi sono numeri in `VOCI` e `SECONDA`, facili da ritoccare a orecchio.
 - Le animazioni sono state controllate fotogramma per fotogramma e contando i fotogrammi al secondo, non guardate in movimento.
@@ -132,4 +128,4 @@ Quarantuno prove su lettura dei dati, partitura, modelli della stampa e script d
 
 ## In English
 
-Mount Etna's earthquakes from the last thirty days become an ambient piece at 90 bpm and a print that moves with it. Pick the days on the timeline, one or two instruments, a rhythm and one of ten visual styles; listen, play the print with your fingers, and download the image or the audio. Static site with no build step and no dependencies; data from INGV (CC BY 4.0). Drop the `sito` folder on Netlify to publish it.
+Mount Etna's earthquakes from the last thirty days become an ambient piece at 90 bpm and a print that moves with it. Pick the days on the timeline, one or two instruments, a rhythm and one of nine visual styles; listen, play the print with your fingers, and download the image or the audio. Static site with no build step and no dependencies; data from INGV (CC BY 4.0). Published with GitHub Pages through the included workflow.
