@@ -1,10 +1,7 @@
 # L'Etna che suona
 
-Le scosse registrate sull'Etna negli ultimi trenta giorni diventano un brano ambient e una stampa che si muove.
+Le piccole scosse registrate sull'Etna diventano un brano e una stampa. Scegli il periodo, gli strumenti, il ritmo e lo stile, poi ascolta e scarica.
 
-Sito: https://lucasalici.github.io/etnachesuona/
+**[Apri il sito](https://lucasalici.github.io/etnachesuona/)**
 
-Sono file HTML, CSS e JavaScript, senza niente da compilare. Per GitHub Pages: Settings > Pages > Deploy from a branch > main, cartella / (root).
-
-- Dati: INGV, Osservatorio Nazionale Terremoti, licenza CC BY 4.0. Non è uno strumento scientifico né di allerta.
-- Codice: licenza MIT. Caratteri: licenza OFL (testi nella cartella fonts).
+Dati sismici: INGV.
