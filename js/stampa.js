@@ -18,7 +18,7 @@
   Etna.TAVOLOZZA = {
     nero: ['Nero', TONI.nero], arancio: ['Arancio', TONI.arancio], giallo: ['Giallo uovo', TONI.giallo], magma: ['Arancione magma', '#FF5500'],
     scarlatto: ['Rosso scarlatto', '#D92600'], cremisi: ['Rosso cremisi', '#990F02'], borgogna: ['Borgogna bruciato', '#5E0B05'],
-    ardesia: ['Grigio ardesia', '#4A4E52'], basalto: ['Basalto', '#242628'],
+    ardesia: ['Grigio ardesia', '#4A4E52'], basalto: ['Basalto', '#242628'], ionio: ['Blu Ionio', '#16466B'],
     zolfo: ['Giallo zolfo', '#D4C328'], perla: ['Perla', TONI.perla]
   };
   const TAV = Etna.TAVOLOZZA;
@@ -27,7 +27,7 @@
   Etna.hexDi = hexDi;
   Etna.nomeColore = (n) => TAV[n] ? TAV[n][0] : 'Sfumatura ' + hexDi(n).toUpperCase();
   // La sfumatura dei cursori: i colori della tavolozza dal più scuro al più chiaro.
-  Etna.SFUMATURA = ['nero', 'basalto', 'ardesia', 'borgogna', 'cremisi', 'scarlatto', 'magma', 'arancio', 'giallo', 'zolfo', 'perla'];
+  Etna.SFUMATURA = ['nero', 'basalto', 'ionio', 'ardesia', 'borgogna', 'cremisi', 'scarlatto', 'magma', 'arancio', 'giallo', 'zolfo', 'perla'];
   Etna.sfuma = function (t) {
     const s = Etna.SFUMATURA, p = Math.min(1, Math.max(0, t)) * (s.length - 1), i = Math.min(s.length - 2, Math.floor(p)), f = p - i;
     if (f < 0.04) return s[i];

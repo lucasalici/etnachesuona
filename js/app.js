@@ -5,13 +5,14 @@
   'use strict';
   const Etna = window.Etna, G = Etna.GIORNO, $ = (id) => document.getElementById(id);
   const CHIAVE = 'etna-che-suona:';
-  const VISTA = 30;   // i giorni sulla linea del tempo: sempre gli ultimi trenta
-  const LUNGHEZZE = [[7, '1 settimana'], [14, '2 settimane'], [30, '1 mese']];
+  const VISTA = 90;   // i giorni sulla linea del tempo: sempre gli ultimi novanta
+  const LUNGHEZZE = [[7, '1 settimana'], [14, '2 settimane'], [30, '1 mese'], [90, '3 mesi']];
   const DURATE = [[30, '30 secondi'], [60, '1 minuto'], [120, '2 minuti']];
   // Dove chiedere le scosse: l'INGV, direttamente.
   const BASI = [Etna.SERVIZIO];
   const VOCI = { campana: 'la campana', corda: 'la corda', tamburo: 'il tamburo', coro: 'il coro', legno: 'il legno', carillon: 'il carillon',
-    piano: 'il piano elettrico', sintesi: 'il synth acido', velluto: 'il synth morbido', quadra: "l'onda quadra" };
+    piano: 'il piano elettrico', sintesi: 'il synth acido', velluto: 'il synth morbido', quadra: "l'onda quadra",
+    marranzano: 'il marranzano', friscaletto: 'il friscaletto' };
   const senzaArticolo = (voce) => VOCI[voce].replace(/^(il |la |l')/, '');
   // Le voci del ritmo che fanno battere la stampa.
   const BATTITI = { cassa: 1, cassa8: 1, battito: 1 };
@@ -39,7 +40,6 @@
       if (String(v.colore).split('-').length === 3 && String(v.colore).split('-').every((n) => Etna.hexDi(n))) scelte.colore = v.colore;
       if (Etna.FORMATI[v.formato]) scelte.formato = v.formato;
       if (Number.isInteger(v.seme) && v.seme > 0 && v.seme < 100000) scelte.seme = v.seme;
-      // Chi aveva scelto tre mesi o un anno, quando c'era lo storico lungo, ritrova il mese.
       if (LUNGHEZZE.some((l) => l[0] === v.lunga)) scelte.lunga = v.lunga;
       scelte.ripeti = v.ripeti === true; scelte.giro = v.giro === true;
     } catch (e) { /* restano le scelte di partenza */ }
@@ -137,7 +137,7 @@
   // Se dopo il calo il ritmo dei fotogrammi non migliora, il limite era altrove (per esempio il risparmio energetico
   // del telefono): la nitidezza torna com'era e non si riprova. Quando il brano si ferma torna comunque piena.
   let qualita = 2, quadroMedio = 0.016, quadriLenti = 0, ultimoQuadro = 0, prova = null, rinuncia = false;
-  const nitidezza = () => Math.min(densita(), qualita);
+  const nitidezza = () => Etna.LEGGERO ? Math.min(1, 720 / Math.max(1, $('stampa').clientWidth)) : Math.min(densita(), qualita);
   function nitidezzaPiena() { qualita = 2; quadriLenti = 0; quadroMedio = 0.016; prova = null; rinuncia = false; }
 
   // Prepara la stampa con le scelte di adesso. Con "passaggio" sfuma da quella di prima.
@@ -168,6 +168,8 @@
 
   function fotogramma() {
     giro = 0;
+    // In modalità leggera al massimo una ventina di fotogrammi al secondo: il resto del processore serve al suono.
+    if (Etna.LEGGERO && esecuzione && secondi() - ultimoQuadro < 0.045) { anima(); return; }
     const ora = secondi(), passato = ora - ultimoQuadro;
     let cursore = null;
     vita.t = ora; ultimoQuadro = ora;
@@ -178,7 +180,7 @@
           if (quadroMedio > prova.prima * 0.85) { qualita = prova.qualita; rinuncia = true; tela.misura($('stampa').clientWidth * nitidezza()); }
           prova = null; quadriLenti = 0;
         }
-      } else if (!rinuncia) {
+      } else if (!rinuncia && !Etna.LEGGERO) {
         quadriLenti = quadroMedio > 0.027 ? quadriLenti + 1 : Math.max(0, quadriLenti - 2);
         if (quadriLenti > 40 && nitidezza() > 1) {          // meno di 37 fotogrammi al secondo per un po': si prova con una stampa meno nitida
           prova = { prima: quadroMedio, qualita: nitidezza(), quadri: 0 };
@@ -536,20 +538,18 @@
         scosse: archivio.scosse.filter((s) => s.t >= da).map((s) => [s.t, s.lon, s.prof, s.mag, s.luogo]) }));
     } catch (e) { /* si richiederà alla prossima visita */ }
   }
-  // Se il browser ha giorni più recenti di quelli inclusi nel sito, si parte da lì.
-  // Dello storico lungo salvato dalla versione di prima resta l'ultimo mese.
+  // Se il browser ha giorni più recenti di quelli inclusi nel sito, si aggiungono a quelli.
   function ritrovaArchivio() {
     try {
       const c = JSON.parse(localStorage.getItem(CHIAVE + 'archivio'));
       if (!c || !Array.isArray(c.scosse) || !Number.isFinite(c.da) || !Number.isFinite(c.a) || c.a <= c.da) return;
-      const lungo = c.a - c.da > (VISTA + 3) * G;
-      if (c.a > archivio.a && c.a <= Etna.giorno(Date.now()) + G) {
-        const da = Math.max(c.da, c.a - VISTA * G), nuovo = Etna.nuovoArchivio();
-        Etna.unisci(nuovo, c.scosse.map((r) => ({ t: r[0], lon: r[1], prof: r[2], mag: r[3], luogo: String(r[4] || '') }))
-          .filter((s) => [s.t, s.lon, s.prof, s.mag].every(Number.isFinite)), da, c.a);
-        archivio = nuovo;
+      if (c.a <= archivio.a || c.a > Etna.giorno(Date.now()) + G) return;
+      const scosse = c.scosse.map((r) => ({ t: r[0], lon: r[1], prof: r[2], mag: r[3], luogo: String(r[4] || '') }))
+        .filter((s) => [s.t, s.lon, s.prof, s.mag].every(Number.isFinite));
+      if (!Etna.unisci(archivio, scosse, c.da, c.a)) {   // c'è un buco in mezzo: valgono i giorni più recenti
+        archivio = Etna.nuovoArchivio();
+        Etna.unisci(archivio, scosse, c.da, c.a);
       }
-      if (lungo) salvaArchivio();
     } catch (e) { /* restano le scosse incluse nel sito */ }
   }
 
@@ -563,7 +563,7 @@
       const da = Math.max(oggi - VISTA * G, archivio.a - 3 * G);
       try {
         const scosse = await Etna.scarica(prendi, BASI, da, oggi);
-        if (da > archivio.a) archivio = Etna.nuovoArchivio();   // i giorni noti sono troppo vecchi: si riparte dall'ultimo mese
+        if (da > archivio.a) archivio = Etna.nuovoArchivio();   // i giorni noti sono troppo vecchi: si riparte dagli ultimi tre mesi
         Etna.unisci(archivio, scosse, da, oggi);
         salvaArchivio();
       } catch (e) { riuscito = false; }

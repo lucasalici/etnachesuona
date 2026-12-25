@@ -34,7 +34,7 @@
   // La "stanza": sette secondi di rumore che si spegne e si scurisce, usati come riverbero. È una stanza grande.
   function stanza(ctx) {
     return tieni('stanza:' + ctx.sampleRate, () => {
-      const sr = ctx.sampleRate, n = Math.floor(sr * 7), prima = Math.floor(sr * 0.03), b = ctx.createBuffer(2, n, sr);
+      const sr = ctx.sampleRate, n = Math.floor(sr * (Etna.LEGGERO ? 1.8 : 7)), prima = Math.floor(sr * 0.03), b = ctx.createBuffer(2, n, sr);
       for (let c = 0; c < 2; c++) {
         const d = b.getChannelData(c), r = casuale(101 + c);
         let basso = 0;
@@ -157,7 +157,7 @@
   const VOCI = {
     /* ----- gli strumenti delle scosse ----- */
     campana(ctx, dove, t, n) {
-      const lunga = (3.4 + n.forza * 4.2) * (n.breve ? 0.55 : 1), parziali = n.breve ? 6 : CAMPANA.length;
+      const lunga = (3.4 + n.forza * 4.2) * (n.breve ? 0.55 : 1), parziali = n.breve || Etna.LEGGERO ? 6 : CAMPANA.length;
       for (let i = 0; i < parziali; i++) {
         const hz = n.hz * CAMPANA[i][0], dura = Math.max(0.3, lunga * CAMPANA[i][2]);
         if (hz > 8000) continue;
@@ -281,7 +281,41 @@
       o.start(t); o.stop(t + dura + 0.05);
     },
 
+    // Marranzano: un bordone fermo sul La, e la nota si sente come un armonico che il filtro mette in risalto.
+    marranzano(ctx, dove, t, n) {
+      const dura = (1 + n.forza * 1.4) * (n.breve ? 0.5 : 1), fondo = 110, scelto = Math.min(4000, fondo * Math.max(3, Math.round(n.hz * 3 / fondo)));
+      const o = ctx.createOscillator(), filtro = ctx.createBiquadFilter(), g = busta(ctx, dove, t, n.forza * 1.7, 0.006, dura);
+      o.type = 'sawtooth'; o.frequency.value = fondo;
+      filtro.type = 'bandpass'; filtro.Q.value = 11;
+      filtro.frequency.setValueAtTime(scelto * 1.8, t);
+      for (let k = 0; k < 4; k++) {   // il "boing": la bocca apre e chiude a tempo
+        filtro.frequency.exponentialRampToValueAtTime(scelto, t + k * SEDICESIMO + 0.09);
+        filtro.frequency.exponentialRampToValueAtTime(scelto * 1.35, t + (k + 1) * SEDICESIMO);
+      }
+      o.connect(filtro); filtro.connect(g);
+      o.start(t); o.stop(t + dura + 0.1);
+      onda(ctx, busta(ctx, dove, t, n.forza * 0.07, 0.006, dura * 0.7), 'triangle', fondo * 2, t, t + dura);
+    },
+
+    // Friscaletto: una nota chiara di canna, con il fiato all'attacco e un vibrato che arriva piano.
+    friscaletto(ctx, dove, t, n) {
+      const sale = 0.09, dura = (0.9 + n.forza * 1.3) * (n.breve ? 0.5 : 1), hz = n.hz * 2, fine = t + sale + dura + 0.1;
+      const vib = ctx.createOscillator(), quanto = ctx.createGain();
+      vib.frequency.value = 5.5; quanto.gain.setValueAtTime(0, t); quanto.gain.linearRampToValueAtTime(hz * 0.012, t + 0.5);
+      vib.connect(quanto); vib.start(t); vib.stop(fine);
+      for (const [rapporto, volume, tipo] of [[1, 0.26, 'sine'], [1, 0.07, 'triangle'], [3, 0.018, 'sine']]) {
+        const o = onda(ctx, busta(ctx, dove, t, n.forza * volume, sale, dura), tipo, hz * rapporto, t, fine);
+        quanto.connect(o.frequency);
+      }
+      soffio(ctx, dove, t, 'bandpass', Math.min(7000, hz * 2), 2.5, n.forza * 0.09, 0.02, 0.22, 0.6);
+    },
+
     /* ----- i ritmi: morbidi, radi, lontani ----- */
+    tamburello(ctx, dove, t, n) {
+      soffio(ctx, dove, t, 'bandpass', 7200, 2, n.forza * 0.2, 0.004, 0.09, 0.2);   // i sonagli
+      if (n.forza > 0.6) onda(ctx, busta(ctx, dove, t, n.forza * 0.14, 0.004, 0.12), 'triangle', 190, t, t + 0.18);   // la pelle
+    },
+
     battito(ctx, dove, t, n) {
       onda(ctx, busta(ctx, dove, t, n.forza * 0.16, 0.01, 0.4), 'sine', n.hz, t, t + 0.5);
     },
@@ -360,7 +394,7 @@
   };
 
   // Queste voci non passano dagli echi: vanno all'ingresso asciutto, che ha solo un po' di stanza.
-  const ASCIUTTE = { cassa: 1, basso: 1, cassa8: 1, basso8: 1, chiuso: 1, sonaglio: 1, rullo8: 1 };
+  const ASCIUTTE = { tamburello: 1, cassa: 1, basso: 1, cassa8: 1, basso8: 1, chiuso: 1, sonaglio: 1, rullo8: 1 };
 
   Etna.suonaNota = function (ctx, banco, n, t) {
     const voce = VOCI[n.voce];
@@ -415,7 +449,8 @@
   let contesto = null, attivo = null, libero = null;
   Etna.contesto = function () {
     if (!contesto) {
-      contesto = new (root.AudioContext || root.webkitAudioContext)();
+      // Sulle TV un margine audio più largo evita che il suono gracchi.
+      contesto = new (root.AudioContext || root.webkitAudioContext)(Etna.LEGGERO ? { latencyHint: 'playback' } : undefined);
       // Su iPhone, così il brano si sente anche con il tasto del silenzioso inserito.
       try { if (root.navigator && root.navigator.audioSession) root.navigator.audioSession.type = 'playback'; } catch (e) { /* non tutti i browser lo permettono */ }
     }

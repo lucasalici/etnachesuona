@@ -7,6 +7,17 @@
   const GIORNO = 864e5;
 
   Etna.GIORNO = GIORNO;
+  // Modalità leggera per le TV, che hanno processori lenti: meno riverbero, meno suoni parziali, disegno meno fitto.
+  // Si forza con ?leggero=1 nell'indirizzo, si spegne con ?leggero=0.
+  Etna.LEGGERO = (function () {
+    const n = root.navigator, dove = String((root.location && root.location.search) || '');
+    if (/[?&]leggero=0/.test(dove)) return false;
+    if (/[?&]leggero=1/.test(dove)) return true;
+    const ua = String((n && n.userAgent) || '');
+    if (/Android ?TV|GoogleTV|Google TV|SmartTV|SMART-TV|HbbTV|BRAVIA|AFT[A-Z]|Tizen|Web0S|CrKey|TV Bro/i.test(ua)) return true;
+    // Un Android senza schermo da toccare è quasi sempre una TV o un box.
+    return /Android/i.test(ua) && !!root.matchMedia && !root.matchMedia('(any-pointer: coarse)').matches;
+  })();
   Etna.SERVIZIO = 'https://webservices.ingv.it/fdsnws/event/1/query';
   // Il riquadro intorno all'Etna in cui cerchiamo le scosse.
   Etna.RIQUADRO = { minlat: 37.5, maxlat: 37.95, minlon: 14.75, maxlon: 15.25 };

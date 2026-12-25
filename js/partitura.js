@@ -43,6 +43,11 @@
       scala: 'minore', voci: tre('quadra'), echi: 1, ritorni: 2 }
   };
 
+  Etna.STRUMENTI.marranzano = { nome: 'Marranzano', nota: 'Lo scacciapensieri siciliano: un bordone che vibra e cambia voce a ogni scossa.',
+    scala: 'frigia', voci: tre('marranzano'), echi: 0.7, ritorni: 2 };
+  Etna.STRUMENTI.friscaletto = { nome: 'Friscaletto', nota: 'Il flauto di canna siciliano, con il fiato e un leggero vibrato.',
+    scala: 'dorica', voci: tre('friscaletto'), echi: 0.8, ritorni: 2 };
+
   // Ogni ritmo è una battuta di sedici passi: "x" è un tocco pieno, "o" uno leggero,
   // un numero è una nota del basso (il grado della scala). Vanno tutti a 90 battiti al minuto
   // e sono pensati morbidi e radi: è il suono (in suono.js) a tenerli lontani e ovattati.
@@ -60,7 +65,12 @@
     breakbeat: { nome: 'Breakbeat', nota: 'Batteria spezzata, lenta e ovattata.', fondo: 0.7,
       passi: { cassa: 'x......o..x.....', rullante: '....x.......x..o', chiuso: 'o.o.o.o.o.o.o.o.', basso: '0.........0...3.' } },
     ottobit: { nome: '8 bit', nota: 'La batteria e il basso di una vecchia console, al rallentatore.', fondo: 0.5,
-      passi: { cassa8: 'x.......x.......', rullo8: '....o.......o...', chiuso: '..o...o...o...o.', basso8: '0.3.4.7.0.3.4.7.' } }
+      passi: { cassa8: 'x.......x.......', rullo8: '....o.......o...', chiuso: '..o...o...o...o.', basso8: '0.3.4.7.0.3.4.7.' } },
+    // La tarantella va in terzine: dodici passi per battuta invece di sedici.
+    tarantella: { nome: 'Tarantella lenta', nota: 'Tamburello in terzine, come in una tarantella presa con calma.', fondo: 0.8, terzine: true,
+      passi: { cassa: 'x.....x.....', tamburello: 'xooxooxooxoo', basso: '0.....4.....' } },
+    triphop: { nome: 'Trip hop', nota: 'Passo lento e pesante, rullante indietro e basso scuro.', fondo: 0.85,
+      passi: { cassa: 'x......o..x.....', rullante: '....x.......x...', chiuso: 'o.o.o.o.o.o.o.oo', basso: '0.....0...3..2..' } }
   };
 
   const strumento = (nome) => Etna.STRUMENTI[nome] || Etna.STRUMENTI.orchestra;
@@ -140,8 +150,8 @@
     const smorza = R.ecoLungo ? 0.76 : 0.68, figura = FIGURE[(seme + giro) % 4];
 
     // "strato" dice chi suona: 1 il primo strumento (e il ritmo), 2 il secondo.
-    const metti = (t, voce, altezza, forza, s, i, ruolo, strato, lato) => {
-      t = aggancia(t);
+    const metti = (t, voce, altezza, forza, s, i, ruolo, strato, lato, libera) => {
+      if (!libera) t = aggancia(t);
       if (t > fineNote || forza < 0.03 || zitto(t)) return;
       note.push({ t, voce, hz: altezza, forza, lato: lato !== undefined ? lato : s ? s.lato : 0, scossa: i, ruolo, breve, strato: strato || 1 });
     };
@@ -180,17 +190,18 @@
 
     if (R.passi) {
       const voci = Object.keys(R.passi);
-      for (let k = 0; k * sedicesimo < (opz.ripeti ? lunghezza : D); k++) {
+      const quanti = R.terzine ? 12 : 16, passo = battuta * 4 / quanti;
+      for (let k = 0; k * passo < (opz.ripeti ? lunghezza : D) - 1e-9; k++) {
         for (const voce of voci) {
-          let segno = R.passi[voce][k % 16];
+          let segno = R.passi[voce][k % quanti];
           // Dal secondo giro i tocchi leggeri del ritmo cambiano un poco: qualcuno manca, qualcuno si aggiunge in levare.
           if (giro && segno === 'o' && dado(k, 11 + voce.length) < 0.2) continue;
           if (giro && segno === '.' && LEGGERI[voce] && k % 2 === 1 && dado(k, 21 + voce.length) < 0.07) segno = 'o';
           if (segno === '.') continue;
           if (voce === 'basso' || voce === 'basso8') {
             const g = +segno;   // il basso segue la scala dello strumento, due ottave sotto
-            metti(k * sedicesimo, voce, 55 * Math.pow(2, (12 * Math.floor(g / A.scala.length) + A.scala[g % A.scala.length]) / 12), 0.6, null, -1, 'ritmo');
-          } else metti(k * sedicesimo, voce, 5000, segno === 'x' ? 0.9 : 0.45, null, -1, 'ritmo');
+            metti(k * passo, voce, 55 * Math.pow(2, (12 * Math.floor(g / A.scala.length) + A.scala[g % A.scala.length]) / 12), 0.6, null, -1, 'ritmo', 1, undefined, R.terzine);
+          } else metti(k * passo, voce, 5000, segno === 'x' ? 0.9 : 0.45, null, -1, 'ritmo', 1, undefined, R.terzine);
         }
       }
     }
