@@ -1,6 +1,0 @@
-# Per chi collega il progetto a Netlify da GitHub.
-# Pubblica la cartella "sito" e, a ogni pubblicazione, rinfresca le scosse incluse.
-# Se l'INGV non risponde lo script lascia i dati di prima e la pubblicazione va avanti.
-[build]
-  publish = "sito"
-  command = "node scripts/aggiorna-dati.js"
