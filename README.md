@@ -10,3 +10,13 @@ Sono file HTML, CSS e JavaScript, senza niente da compilare. Per GitHub Pages: S
 
 - Dati: INGV, Osservatorio Nazionale Terremoti, licenza CC BY 4.0. Non è uno strumento scientifico né di allerta.
 - Codice: licenza MIT. Caratteri: licenza OFL (testi nella cartella fonts).
+
+## La filosofia
+
+Ogni progetto parte da idee mie. Poi le porto a più AI per lo sviluppo delle applicazioni, mettendo a confronto approcci e soluzioni differenti.
+
+Le scelte editoriali e la direzione artistica restano mie. E anche il gusto nel realizzare qualcosa che, da solo, non sarei riuscito a fare.
+
+Le AI mi servono per provare, discutere e costruire.
+
+Un progetto di [Luca Salici](https://www.lucasalici.it/).
