@@ -18,7 +18,7 @@
   Etna.TAVOLOZZA = {
     nero: ['Nero', TONI.nero], arancio: ['Arancio', TONI.arancio], giallo: ['Giallo uovo', TONI.giallo], magma: ['Arancione magma', '#FF5500'],
     scarlatto: ['Rosso scarlatto', '#D92600'], cremisi: ['Rosso cremisi', '#990F02'], borgogna: ['Borgogna bruciato', '#5E0B05'],
-    ardesia: ['Grigio ardesia', '#4A4E52'], basalto: ['Basalto', '#242628'], ionio: ['Blu Ionio', '#16466B'],
+    ardesia: ['Grigio ardesia', '#4A4E52'], basalto: ['Basalto', '#242628'], ionio: ['Blu abisso', '#0E2F4A'],
     zolfo: ['Giallo zolfo', '#D4C328'], perla: ['Perla', TONI.perla]
   };
   const TAV = Etna.TAVOLOZZA;
