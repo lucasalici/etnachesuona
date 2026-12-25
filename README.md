@@ -14,9 +14,9 @@ Sono file HTML, CSS e JavaScript, senza niente da compilare. Per GitHub Pages: S
 
 ## La filosofia
 
-Ogni progetto parte da idee mie. Poi le porto a più AI per lo sviluppo delle applicazioni, mettendo a confronto approcci e soluzioni differenti.
+Ogni progetto parte da idee mie. Poi le affido a diverse intelligenze artificiali generative per lo sviluppo delle applicazioni, mettendo a confronto approcci e soluzioni differenti.
 
-Le scelte editoriali e la direzione artistica restano mie. E anche il gusto nel realizzare qualcosa che, da solo, non sarei riuscito a fare.
+Le scelte editoriali e la direzione artistica restano sempre mie. E anche il gusto nel realizzare qualcosa che, da solo, non sarei riuscito a fare.
 
 Le AI mi servono per provare, discutere e costruire.
 
