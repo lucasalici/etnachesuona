@@ -210,3 +210,16 @@ footer p{max-width:none}
 
 /* Mentre il brano si ripete: lo strumento che suona in questo giro. */
 #strumenti button[aria-current=true]:not([aria-pressed=true]){border-color:var(--giallo);color:var(--giallo)}
+
+/* Le griglie dei suoni: 12 strumenti in tre righe da 4 (uguali per il primo e il secondo), 10 ritmi in due da 5, 4 periodi. */
+#strumenti,#secondi{grid-template-columns:repeat(4,minmax(0,1fr))}
+#ritmi{grid-template-columns:repeat(5,minmax(0,1fr))}
+#secondi button[value=nessuno]{grid-column:1/-1;flex-direction:row;gap:8px;min-height:44px}
+#lunghezze{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#lunghezze button{justify-content:center;padding-inline:2px;font-size:14px}
+.scelte.tinte{grid-template-columns:repeat(12,minmax(0,1fr))}
+@media (max-width:760px){.scelte.tinte{grid-template-columns:repeat(6,minmax(0,1fr))}}
+:is(#strumenti,#secondi) button[value=marranzano]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M3%209h10a5%205%200%201%201%200%206H3M3%2012h17M20%2012V7%27/%3E%3C/svg%3E")}
+:is(#strumenti,#secondi) button[value=friscaletto]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M3%2018L18%203l3%203L6%2021zM9%2015h.01M12%2012h.01M15%209h.01%27/%3E%3C/svg%3E")}
+#ritmi button[value=tarantella]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M12%203a9%209%200%201%200%200%2018a9%209%200%200%200%200-18M12%207a5%205%200%201%200%200%2010a5%205%200%200%200%200-10M4%2012h2M18%2012h2M12%204v1%27/%3E%3C/svg%3E")}
+#ritmi button[value=triphop]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M12%203a9%209%200%201%200%200%2018a9%209%200%200%200%200-18M12%2011a1%201%200%201%200%200%202a1%201%200%200%200%200-2M6.5%2012a5.5%205.5%200%200%201%205.5-5.5%27/%3E%3C/svg%3E")}
