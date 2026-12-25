@@ -372,27 +372,29 @@
   // Tace nelle finestre di silenzio. "t" è l'istante in cui comincia a suonare, "da" il punto del brano da cui parte.
   Etna.avviaFondo = function (ctx, dove, t, brano, da) {
     da = da || 0;
-    const tutta = brano.durata + 8, durata = tutta - da;
+    // Quando il brano si ripete il respiro di fondo passa dall'uno all'altro giro con una dissolvenza di cinque secondi.
+    const coda = brano.ripeti ? 5 : 8, tutta = (brano.ripeti ? brano.lunghezza : brano.durata) + coda, durata = tutta - da;
     if (!brano.fondo || durata < 0.5) return;
+    const g0 = (brano.variazione | 0) % 4, taglio = [340, 300, 385, 325][g0], lentoHz = [0.07, 0.055, 0.085, 0.062][g0], fiatoHz = [520, 480, 565, 500][g0];
     const passi = Math.ceil(durata * 4) + 1, curva = new Float32Array(passi);
     for (let i = 0; i < passi; i++) {
       const s = da + i / 4;
-      let v = Math.min(1, s / 5, Math.max(0, (tutta - s) / 8), da ? i / 4 / 0.5 : 1);
+      let v = Math.min(1, s / 5, Math.max(0, (tutta - s) / coda), da ? i / 4 / 0.5 : 1);
       for (const w of brano.silenzi) v *= s < w[0] - 0.6 ? 1 : s < w[0] ? (w[0] - s) / 0.6 : s < w[1] ? 0 : Math.min(1, (s - w[1]) / 2.5);
       curva[i] = v;
     }
     const g = ctx.createGain(), filtro = ctx.createBiquadFilter(), lento = ctx.createOscillator(), quanto = ctx.createGain(), nota = ctx.createGain();
     g.gain.setValueCurveAtTime(curva, t, durata);
     g.connect(dove);
-    filtro.type = 'lowpass'; filtro.frequency.value = 340;
-    lento.frequency.value = 0.07; quanto.gain.value = 170; lento.connect(quanto); quanto.connect(filtro.frequency);
+    filtro.type = 'lowpass'; filtro.frequency.value = taglio;
+    lento.frequency.value = lentoHz; quanto.gain.value = 170; lento.connect(quanto); quanto.connect(filtro.frequency);
     lento.start(t); lento.stop(t + durata);
     nota.gain.value = 0.019 * brano.fondo; filtro.connect(nota); nota.connect(g);
     for (const hz of [55, 110.3, 164.8]) onda(ctx, filtro, 'sawtooth', hz, t, t + durata);
     // Il respiro.
     const fiato = ctx.createBufferSource(), banda = ctx.createBiquadFilter(), volume = ctx.createGain(), su = ctx.createOscillator(), giu = ctx.createGain();
     fiato.buffer = rumore(ctx); fiato.loop = true;
-    banda.type = 'bandpass'; banda.frequency.value = 520; banda.Q.value = 0.9;
+    banda.type = 'bandpass'; banda.frequency.value = fiatoHz; banda.Q.value = 0.9;
     volume.gain.value = 0.012 * brano.fondo;
     su.frequency.value = 0.11; giu.gain.value = 0.008 * brano.fondo; su.connect(giu); giu.connect(volume.gain);
     fiato.connect(banda); banda.connect(volume); volume.connect(g);
@@ -432,31 +434,70 @@
 
   // Suona il brano dal vivo. Le note vengono programmate poco prima del loro momento.
   // "da" fa partire il brano da un punto qualsiasi: serve per cambiare strumenti o ritmo senza ricominciare.
-  Etna.suona = function (dati, opz, da) {
+  // "giro" è il giro da cui si parte (0 il brano com'è). Con "ripeti" acceso il brano non finisce: due secondi prima
+  // della fine parte il giro seguente, agganciato sul tempo, con qualche variazione e, ogni tanto, un altro strumento.
+  // L'esecuzione dice a che giro è e con quale strumento.
+  Etna.suona = function (dati, opz, da, giro) {
     da = Math.max(0, da || 0);
-    const ctx = Etna.contesto(), brano = Etna.componi(dati, opz), banco = Etna.creaBanco(ctx), inizio = ctx.currentTime + (da ? 0.1 : 0.25) - da;
-    Etna.avviaFondo(ctx, banco.ingresso, inizio + da, brano, da);
-    taci(ctx, banco, inizio, brano, da);
-    let prossima = 0;
-    while (prossima < brano.note.length && brano.note[prossima].t < da) prossima++;
-    const avanti = () => {
-      const fin = ctx.currentTime - inizio + 2.5;
-      while (prossima < brano.note.length && brano.note[prossima].t <= fin) {
-        Etna.suonaNota(ctx, banco, brano.note[prossima], inizio + brano.note[prossima].t);
-        prossima++;
+    const ctx = Etna.contesto();
+    // Un giro: il suo brano, il suo banco di effetti e il punto in cui è arrivato a programmare le note.
+    const nuovo = (variazione, inizio, daQui, strumenti) => {
+      const brano = Etna.componi(dati, Object.assign({}, opz, { variazione, strumenti })), banco = Etna.creaBanco(ctx);
+      Etna.avviaFondo(ctx, banco.ingresso, inizio + daQui, brano, daQui);
+      taci(ctx, banco, inizio, brano, daQui);
+      let prossima = 0;
+      while (prossima < brano.note.length && brano.note[prossima].t < daQui) prossima++;
+      return { brano, banco, inizio, variazione, strumenti, prossima };
+    };
+    let corrente = nuovo(giro | 0, ctx.currentTime + (da ? 0.1 : 0.25) - da, da, opz.strumenti), seguente = null, fallito = false;
+    // Ogni tanto, a caso, il primo strumento cambia: dopo circa uno o due minuti e mezzo, a un giro intero. Mai il secondo strumento né lo stesso.
+    const quantiGiri = () => Math.max(1, Math.round((60 + Math.random() * 90) / corrente.brano.lunghezza));
+    const altro = (attuale) => { const nomi = Object.keys(Etna.STRUMENTI).filter((n) => n !== attuale && n !== opz.secondo); return nomi[Math.floor(Math.random() * nomi.length)]; };
+    let restano = quantiGiri();
+    const programma = (g) => {
+      const fin = ctx.currentTime - g.inizio + 2.5, note = g.brano.note;
+      while (g.prossima < note.length && note[g.prossima].t <= fin) {
+        Etna.suonaNota(ctx, g.banco, note[g.prossima], g.inizio + note[g.prossima].t);
+        g.prossima++;
       }
     };
+    // Quando il giro seguente arriva, diventa quello corrente. Quello di prima finisce le sue code.
+    const passa = () => {
+      if (!seguente || ctx.currentTime < seguente.inizio) return;
+      const vecchio = corrente;
+      corrente = seguente; seguente = null;
+      setTimeout(() => vecchio.banco.chiudi(), 12000);
+    };
+    const avanti = () => {
+      const ora = ctx.currentTime;
+      if (opz.ripeti && !seguente && !fallito && ora - corrente.inizio > corrente.brano.lunghezza - 2.5) {
+        try {
+          let strumenti = corrente.strumenti;
+          if (--restano <= 0) { strumenti = altro(strumenti); restano = quantiGiri(); }
+          seguente = nuovo(corrente.variazione + 1, corrente.inizio + corrente.brano.lunghezza, 0, strumenti);
+        }
+        catch (e) { fallito = true; }   // senza il giro seguente il brano finisce da solo
+      }
+      if (!opz.ripeti && seguente) { seguente.banco.chiudi(); seguente = null; }   // ripeti spento: il giro in corso è l'ultimo
+      programma(corrente);
+      if (seguente) programma(seguente);
+      passa();
+    };
     avanti();
-    const orologio = setInterval(avanti, 120), questo = { banco, inizio, sedicesimo: brano.sedicesimo };
+    const orologio = setInterval(avanti, 120);
+    const questo = { get banco() { return corrente.banco; }, get inizio() { return corrente.inizio; }, sedicesimo: corrente.brano.sedicesimo };
     attivo = questo;
     return {
-      brano,
-      tempo: () => ctx.currentTime - inizio,
+      get brano() { return corrente.brano; },
+      get giro() { passa(); return corrente.variazione; },
+      get strumenti() { passa(); return corrente.strumenti; },
+      tempo: () => { passa(); return ctx.currentTime - corrente.inizio; },
       // Con "dolce" le note già partite finiscono la loro coda: serve quando il brano si ripete.
       ferma(dolce) {
         clearInterval(orologio);
         if (attivo === questo) attivo = null;
-        if (dolce) setTimeout(() => banco.chiudi(), 12000); else banco.chiudi();
+        if (seguente) { seguente.banco.chiudi(); seguente = null; }
+        if (dolce) setTimeout(() => corrente.banco.chiudi(), 12000); else corrente.banco.chiudi();
       }
     };
   };
@@ -493,7 +534,7 @@
   // Dove il browser lo permette le note vengono preparate due secondi alla volta: con un ritmo sono centinaia,
   // e metterle tutte in fila prima di cominciare rallenta molto la registrazione.
   Etna.registra = function (dati, opz) {
-    const brano = Etna.componi(dati, opz), sr = 44100, Fuori = root.OfflineAudioContext || root.webkitOfflineAudioContext;
+    const brano = Etna.componi(dati, Object.assign({}, opz, { ripeti: false, variazione: 0 })), sr = 44100, Fuori = root.OfflineAudioContext || root.webkitOfflineAudioContext;
     const ctx = new Fuori(2, Math.ceil(sr * (brano.fine + 0.5)), sr), banco = Etna.creaBanco(ctx), note = brano.note, passo = 2;
     Etna.avviaFondo(ctx, banco.ingresso, 0.1, brano);
     taci(ctx, banco, 0.1, brano, 0);

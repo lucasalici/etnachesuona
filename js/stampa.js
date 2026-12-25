@@ -1,6 +1,6 @@
 /* L'Etna che suona · stampa
-   Disegna il periodo scelto su un canvas: nove stili, undici colori da mescolare, tre formati.
-   Qui ci sono i colori, i formati, la tela e i primi cinque stili; gli altri cinque, presi da cinque
+   Disegna il periodo scelto su un canvas: dieci stili, undici colori da mescolare, tre formati.
+   Qui ci sono i colori, i formati, la tela e i primi cinque stili; gli altri cinque, presi dai
    movimenti dell'arte astratta, stanno in stili-arte.js.
    Le misure sono in millesimi della larghezza, così lo stesso disegno vale per ogni grandezza.
    Mentre il brano suona la stampa si muove: ogni stile ha la sua "vita". */
@@ -671,10 +671,10 @@
       g.strokeStyle = tinta(c.accento); g.lineWidth = 3.2; g.beginPath();
       for (const s of d.scosse) { const x = z.x0 + largo * s.p; g.moveTo(x, y - 9); g.lineTo(x, y + 18); }
       g.stroke();
-      const carattere = '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif';
+      const carattere = '"Russo One", Impact, "Arial Black", sans-serif';
       g.fillStyle = tinta(c.segno); g.textBaseline = 'alphabetic';
-      g.font = '800 64px ' + carattere; g.textAlign = 'left'; g.fillText('Etna', z.x0, sc.A - 54);
-      g.font = '800 28px ' + carattere; g.textAlign = 'right';
+      g.font = '400 56px ' + carattere; g.textAlign = 'left'; g.fillText('Etna', z.x0, sc.A - 54);
+      g.font = '400 24px ' + carattere; g.textAlign = 'right';
       g.fillText(Etna.periodo(d.t0, d.t1).join(' – '), z.x1, sc.A - 88);
       const quante = d.totale > d.scosse.length ? 'le ' + d.scosse.length + ' scosse più forti su ' + d.totale : d.scosse.length === 1 ? '1 scossa' : d.scosse.length + ' scosse';
       g.fillText(quante + ', variazione ' + sc.seme, z.x1, sc.A - 54);

@@ -76,6 +76,7 @@
   };
 
   const FIGURE = [[0, 2, 4, 2], [0, 1, 2, 4], [0, 4, 2, 5], [0, -1, 2, 0]];
+  const LEGGERI = { chiuso: 1, sonaglio: 1, aperto: 1 };   // i tocchi del ritmo che nei giri seguenti possono mancare o aggiungersi
   const PERIODI = [5, 7, 8, 11];
 
   function altezze(S) {
@@ -115,9 +116,16 @@
   Etna.componi = function (dati, opz) {
     const S = strumento(opz.strumenti), S2 = secondoDi(opz), R = Etna.RITMI[opz.ritmo] || Etna.RITMI.nessuno;
     const D = opz.durata, seme = Math.abs(opz.seme | 0), A = altezze(S), note = [];
+    // Il giro: 0 è il brano com'è, dal 1 in poi cambia un poco, sempre allo stesso modo per lo stesso giro.
+    // Le note delle scosse non si toccano mai (altezza, istante e volume sono i dati): cambia ciò che sta intorno.
+    const giro = Math.max(0, opz.variazione | 0);
+    const dado = (a, b) => { const x = Math.sin((a + 1) * 12.9898 + (b + 1) * 78.233 + seme * 3.17 + giro * 41.13) * 43758.5453; return x - Math.floor(x); };
 
     // Ogni nota si sposta sul sedicesimo più vicino: al massimo un dodicesimo di secondo.
     const { unita, battito, battuta, sedicesimo, bpm } = Etna.tempo(dati, opz);
+    // Un giro dura battute intere, così il ritmo che riparte non inciampa: 32 secondi per i 30, 61,3 per il minuto, 120 per i 2 minuti.
+    const lunghezza = Math.ceil(D / sedicesimo / 16 - 1e-9) * 16 * sedicesimo;
+    const fineNote = (opz.ripeti ? lunghezza : D) + 1.5;
     const aggancia = (t) => Math.round(t / sedicesimo) * sedicesimo;
     const passoEco = sedicesimo * 3;   // gli echi tornano ogni mezzo secondo
     const baseRitorno = Math.min(3, Math.max(1, battito));
@@ -129,13 +137,13 @@
     // Con tante scosse il brano si asciuga da solo: meno echi, niente ritorni, note più corte.
     const vive = dati.scosse.filter((s) => !s.zitta).length;
     const echi = S.echi * (vive > 150 ? 0 : vive > 60 ? 0.5 : 1) * (R.ecoLungo ? 1.6 : 1), ritorni = vive > 40 ? 0 : S.ritorni, breve = vive > 80;
-    const smorza = R.ecoLungo ? 0.76 : 0.68, figura = FIGURE[seme % 4];
+    const smorza = R.ecoLungo ? 0.76 : 0.68, figura = FIGURE[(seme + giro) % 4];
 
     // "strato" dice chi suona: 1 il primo strumento (e il ritmo), 2 il secondo.
-    const metti = (t, voce, altezza, forza, s, i, ruolo, strato) => {
+    const metti = (t, voce, altezza, forza, s, i, ruolo, strato, lato) => {
       t = aggancia(t);
-      if (t > D + 1.5 || forza < 0.03 || zitto(t)) return;
-      note.push({ t, voce, hz: altezza, forza, lato: s ? s.lato : 0, scossa: i, ruolo, breve, strato: strato || 1 });
+      if (t > fineNote || forza < 0.03 || zitto(t)) return;
+      note.push({ t, voce, hz: altezza, forza, lato: lato !== undefined ? lato : s ? s.lato : 0, scossa: i, ruolo, breve, strato: strato || 1 });
     };
 
     dati.scosse.forEach((s, i) => {
@@ -147,14 +155,16 @@
       if (voce2) metti(t, voce2, A.di(voce2, s.u, grado), s.forza * SECONDA, s, i, 'nota', 2);
       if (S.coroGrave && s.banda === 2 && voce2 !== 'coro') metti(t, 'coro', A.hz(grado), s.forza * 0.8, s, i, 'nota');
       // Negli echi i due strumenti si alternano: risponde per primo il secondo.
-      const quantiEchi = Math.round(s.forza * 5 * echi);
+      // Dal secondo giro gli echi cambiano numero, forza e lato; il giro 0 resta identico.
+      const quantiEchi = Math.round(s.forza * 5 * echi * (giro ? 0.75 + 0.5 * dado(i, 1) : 1));
       for (let k = 1; k <= quantiEchi; k++) {
         const sua = voce2 && k % 2 === 1, v = sua ? voce2 : voce;
-        metti(t + k * passoEco, v, A.di(v, s.u, grado + figura[k % 4]), s.forza * Math.pow(smorza, k), s, i, 'eco', sua ? 2 : 1);
+        const volume = giro ? 0.85 + 0.3 * dado(i * 7 + k, 2) : 1, lato = giro ? Math.max(-0.8, Math.min(0.8, s.lato + (dado(i * 5 + k, 3) - 0.5) * 0.7)) : undefined;
+        metti(t + k * passoEco, v, A.di(v, s.u, grado + figura[k % 4]), s.forza * Math.pow(smorza, k) * volume, s, i, 'eco', sua ? 2 : 1, lato);
       }
-      const periodo = baseRitorno * PERIODI[(i + seme) % 4];
+      const periodo = baseRitorno * PERIODI[(i + seme + giro) % 4];
       for (let r = 1; r <= ritorni; r++) {
-        if (t + r * periodo > D - 0.5) break;
+        if (t + r * periodo > (opz.ripeti ? lunghezza : D) - 0.5) break;
         metti(t + r * periodo, voce, A.di(voce, s.u, grado + (r % 2 ? 0 : figura[1])), s.forza * Math.pow(0.5, r), s, i, 'ritorno');
       }
       if (R.passi && s.forza > 0.65) metti(t, 'piattone', 5000, s.forza * 0.7, s, i, 'ritmo');   // un soffio lungo sulle scosse più forti
@@ -170,9 +180,12 @@
 
     if (R.passi) {
       const voci = Object.keys(R.passi);
-      for (let k = 0; k * sedicesimo < D; k++) {
+      for (let k = 0; k * sedicesimo < (opz.ripeti ? lunghezza : D); k++) {
         for (const voce of voci) {
-          const segno = R.passi[voce][k % 16];
+          let segno = R.passi[voce][k % 16];
+          // Dal secondo giro i tocchi leggeri del ritmo cambiano un poco: qualcuno manca, qualcuno si aggiunge in levare.
+          if (giro && segno === 'o' && dado(k, 11 + voce.length) < 0.2) continue;
+          if (giro && segno === '.' && LEGGERI[voce] && k % 2 === 1 && dado(k, 21 + voce.length) < 0.07) segno = 'o';
           if (segno === '.') continue;
           if (voce === 'basso' || voce === 'basso8') {
             const g = +segno;   // il basso segue la scala dello strumento, due ottave sotto
@@ -184,6 +197,6 @@
 
     note.sort((a, b) => a.t - b.t);
     // "fine" lascia dieci secondi alla coda: riverbero ed echi si spengono piano.
-    return { note, durata: D, fine: D + 10, battito, unita, passoEco, silenzi, fondo: R.fondo, battuta, sedicesimo, bpm };
+    return { note, durata: D, fine: D + 10, lunghezza, variazione: giro, ripeti: !!opz.ripeti, battito, unita, passoEco, silenzi, fondo: R.fondo, battuta, sedicesimo, bpm };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

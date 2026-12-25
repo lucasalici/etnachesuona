@@ -1,14 +1,14 @@
 /* L'Etna che suona · stili dell'arte
-   Cinque stili presi da cinque movimenti dell'arte astratta del Novecento: astrattismo lirico,
-   espressionismo astratto, suprematismo, costruttivismo.
+   Cinque stili presi dall'arte astratta del Novecento: astrattismo lirico,
+   espressionismo astratto, suprematismo, costruttivismo, campi di colore.
    Non copiano nessun quadro. Di ogni movimento usano il vocabolario (macchie e linee libere, colore lanciato,
-   linee dritte e piani di colore, barre in diagonale, travi e dischi) e lo fanno guidare dai dati.
+   linee dritte e piani di colore, barre in diagonale, travi e dischi, rettangoli sfumati) e lo fanno guidare dai dati.
    Le regole restano quelle di tutta la stampa: il giorno da sinistra a destra, la profondità dall'alto in basso,
    la magnitudo nella grandezza del segno, il colore più acceso da magnitudo 2 in su. */
 (function (root) {
   'use strict';
   const Etna = root.Etna;
-  const { GIRO, NERO, tinta, stringi, esce, rimbalza, nodo, accesa, anello, battuta, pennellate, rilievo } = Etna.attrezzi;
+  const { GIRO, NERO, tinta, mescola, stringi, esce, rimbalza, nodo, accesa, anello, battuta, pennellate, rilievo, percorsoRoccia } = Etna.attrezzi;
 
   // Dove cade una scossa: il giorno da sinistra a destra, la profondità dall'alto in basso.
   // "su" e "giu" sono i margini lasciati sopra e sotto.
@@ -82,6 +82,8 @@
     g.lineTo(x + c * a - s * b, y + s * a + c * b); g.lineTo(x - c * a - s * b, y - s * a + c * b);
     g.closePath();
   }
+
+  const VELI = 12;        // i veli di ogni campo di colore
 
   Object.assign(Etna.STILI, {
     /* ---------- Astrattismo lirico ---------- */
@@ -439,6 +441,100 @@
             g.fillStyle = tinta(c.luce); g.beginPath();
             g.arc(e.ex + (m.apice[0] - e.ex) * sale, e.ey + (m.apice[1] - e.ey) * sale, 5 + e.w, 0, GIRO); g.fill();
           }
+        });
+      }
+    },
+
+    /* ---------- Campi di colore ---------- */
+    campi: {
+      nome: 'Campi di colore',
+      scuote: 0.35,
+      nota: 'Rettangoli dai bordi sfumati, sospesi sul colore della montagna. Ogni scossa è un campo: più è forte, più è grande. Le più forti ne hanno un secondo sopra. Sulla sua nota il campo respira.',
+      modello(sc) {
+        const z = sc.zona, r = sc.caso(61), alto = z.y1 - z.y0, verso = r() < 0.5 ? -1 : 1;
+        const sole = { x: sc.xc + verso * (170 + r() * 100), y: z.y0 + alto * (0.07 + r() * 0.08), r: 66 + r() * 34 };
+        const ombra = { y0: z.y1 - 70 - r() * 40, y1: z.y1 + 10 };
+        const ev = sc.dati.scosse.map((s, i) => {
+          const q = sc.caso(600 + i), [ex, ey] = posto(sc, s, 60, 70), scala = 0.36 + 0.64 * sc.fitta;
+          const w = (70 + 250 * s.forza) * scala, h = w * (0.62 + q() * 0.2);
+          // I veli: strati sempre più piccoli e più pieni, ognuno un po' fuori squadra, per un bordo che non si vede dove finisce.
+          const veli = [];
+          for (let k = 0; k < VELI; k++) veli.push([(q() - 0.5) * 7, (q() - 0.5) * 7, (q() - 0.5) * 8, (q() - 0.5) * 8]);
+          return { ex, ey, w, h, veli, forza: s.forza, zitta: s.zitta, accesa: accesa(s),
+            sopra: s.forza > 0.55 && sc.fitta > 0.4 };
+        });
+        return { ev, sole, ombra, verso };
+      },
+      // Un campo: dodici veli leggeri sovrapposti, dal più largo e tenue al più piccolo e pieno.
+      campo(g, x, y, w, h, tono, alfa, veli, respiro) {
+        const n = veli.length, sfuma = Math.min(w, h) * 0.3;
+        g.fillStyle = tinta(tono, 1);
+        for (let k = 0; k < n; k++) {
+          const t = k / (n - 1), dentro = sfuma * t, v = veli[k];
+          const ww = w * respiro - dentro * 2 + v[2], hh = h * respiro - dentro * 2 + v[3];
+          if (ww < 2 || hh < 2) continue;
+          g.globalAlpha = alfa * (0.13 + 0.03 * t);
+          const rx = x - ww / 2 + v[0], ry = y - hh / 2 + v[1], ra = Math.min(10 + sfuma * 0.3, ww / 2, hh / 2);
+          g.beginPath();
+          g.moveTo(rx + ra, ry); g.arcTo(rx + ww, ry, rx + ww, ry + hh, ra); g.arcTo(rx + ww, ry + hh, rx, ry + hh, ra);
+          g.arcTo(rx, ry + hh, rx, ry, ra); g.arcTo(rx, ry, rx + ww, ry, ra); g.closePath();
+          g.fill();
+        }
+        g.globalAlpha = 1;
+      },
+      disco(g, sole, tono, alfa, k) {
+        const R = sole.r * k, d = g.createRadialGradient(sole.x, sole.y, 0, sole.x, sole.y, R * 1.35);
+        d.addColorStop(0, tinta(tono, alfa)); d.addColorStop(0.62, tinta(tono, alfa * 0.92)); d.addColorStop(1, tinta(tono, 0));
+        g.fillStyle = d; g.beginPath(); g.arc(sole.x, sole.y, R * 1.35, 0, GIRO); g.fill();
+      },
+      fondo(g, sc, m) {
+        const c = sc.col, z = sc.zona;
+        g.fillStyle = tinta(c.fondo); g.fillRect(0, 0, 1000, sc.A);
+        this.disco(g, m.sole, c.sole, 0.95, 1);
+        // La montagna è un campo: il suo bordo in alto segue il profilo, sfumato.
+        const passi = 9;
+        g.fillStyle = tinta(c.segno, 0.2);
+        for (let k = 0; k < passi; k++) {
+          g.save(); g.translate(0, (k / (passi - 1) - 0.5) * 44);
+          percorsoRoccia(g, sc, false); g.fill();
+          g.restore();
+        }
+        // Una fascia più scura in fondo, come il secondo campo dei quadri a due colori.
+        const scura = mescola(c.segno, c.fondo, 0.55);
+        this.campo(g, 500, (m.ombra.y0 + m.ombra.y1) / 2, 1080, m.ombra.y1 - m.ombra.y0, scura, 0.95, Array.from({ length: VELI }, () => [0, 0, 0, 0]), 1);
+        // Il camino: un taglio verticale e sottile dalla cima alla base.
+        g.fillStyle = tinta(c.fondo, 0.9); g.fillRect(sc.xc - 3, sc.sup(sc.xc) - 6, 6, z.y1 - sc.sup(sc.xc) + 6);
+      },
+      figura(g, sc, e, k, respiro, luce) {
+        const tono = luce ? sc.col.luce : (e.accesa ? sc.col.luce : sc.col.accento);
+        if (e.sopra) {
+          const sec = mescola(tono, sc.col.segno, 0.55);
+          this.campo(g, e.ex, e.ey - e.h * 0.5 - e.h * 0.3 - 10, e.w * 0.78, e.h * 0.5, sec, 0.85 * k, e.veli, respiro);
+        }
+        this.campo(g, e.ex, e.ey, e.w, e.h, tono, 0.95 * k, e.veli, respiro);
+      },
+      // Il campo si accende piano, come un velo che si posa.
+      scossa(g, sc, m, i, a) {
+        const e = m.ev[i];
+        if (e.zitta) return;                           // il suo cerchio vuoto lo disegna "cima"
+        const q = esce(a * 1.3);
+        this.figura(g, sc, e, q, 0.9 + 0.1 * q, false);
+      },
+      // I cerchi vuoti delle scosse che non suonano stanno sopra tutti i campi.
+      cima(g, sc, m, av) {
+        m.ev.forEach((e, i) => {
+          const a = av ? av[i] : 1;
+          if (a > 0 && e.zitta) anello(g, sc, e.ex, e.ey, 14 * rimbalza(a * 3));
+        });
+      },
+      vita(g, sc, m, av, v) {
+        if (v.suona) this.disco(g, m.sole, sc.col.sole, 0.35 * (0.4 * v.battito + v.volume), 1.04 + 0.06 * v.battito);
+        m.ev.forEach((e, i) => {                       // sulla sua nota il campo respira: si allarga un poco e si schiarisce
+          if (e.zitta || !(v.forza[i] > 0) || (av && av[i] < 1)) return;
+          const eta = v.t - v.quando[i];
+          if (eta < 0 || eta > 2.2) return;
+          const p = v.forza[i] * Math.exp(-eta * 1.8);
+          if (p > 0.02) this.figura(g, sc, e, 0.55 * Math.min(1, p * 1.6), 1 + 0.07 * p * (1 + Math.cos(eta * 4)), true);
         });
       }
     }

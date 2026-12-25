@@ -3,7 +3,7 @@
    il giallo segna ciò che è vivo (il tasto del brano, il periodo scelto, ciò che è acceso),
    la perla fa da carta per il testo sull'Etna.
    I caratteri stanno nella cartella fonts. */
-@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(../fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Russo One";font-weight:400;font-display:swap;src:url(../fonts/russo-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(../fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(../fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
 
@@ -11,10 +11,10 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--nero);color:var(--perla);font:16px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;font-weight:800;line-height:1;margin:0;text-wrap:balance}
-h1{font-size:clamp(40px,6.5vw,60px);color:var(--arancio)}
-h2{font-size:30px;color:var(--arancio)}
-h3{font-size:24px}
+h1,h2,h3{font-family:"Russo One",Impact,"Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5.2vw,48px);color:var(--arancio)}
+h2{font-size:25px;color:var(--arancio)}
+h3{font-size:20px}
 p{margin:.6em 0;max-width:62ch}
 a{color:inherit}
 button{font:inherit;color:inherit;border-radius:0;cursor:pointer}
@@ -77,7 +77,7 @@ button:disabled{opacity:.4;cursor:default}
 .fascia>div{max-width:1176px;margin:auto}
 #righe{list-style:none;padding:0;margin:16px 0 0;border-top:2px solid var(--arancio)}
 #righe button{width:100%;background:transparent;border:0;border-bottom:1px solid rgb(226 123 69/.6);display:grid;grid-template-columns:4.6em 3.4em minmax(0,1fr);gap:12px;text-align:left;padding:10px 0;align-items:center;color:var(--perla);min-height:44px}
-#righe b{font:800 28px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--giallo)}
+#righe b{font:400 25px/1 "Russo One",Impact,sans-serif;color:var(--giallo)}
 #righe small{display:block;color:var(--tenue);font-size:14px}
 .arancio{background:var(--arancio);color:#000}
 .perla{background:var(--perla);color:#000}
@@ -101,7 +101,7 @@ footer p{max-width:none}
   #stampa{width:min(100%,calc(72vh/var(--rapporto,1.4)))}
 }
 @media (max-width:620px){#forti li{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:520px){#stili{grid-template-columns:repeat(3,minmax(0,1fr))}#adesso{margin-left:0}}
+@media (max-width:520px){#adesso{margin-left:0}}
 
 /* La tavolozza: solo campioni, il nome sta nella nota sotto. */
 .scelte.tinte{gap:6px}
@@ -111,32 +111,58 @@ footer p{max-width:none}
 .scelte.tinte button:disabled{opacity:.25}
 
 [hidden]{display:none!important}
-/* Tutto in vista: la stampa, i comandi e un disegno per ogni scelta. */
-#palco{grid-template-areas:"testa vetrina" "azioni vetrina" "comandi vetrina";grid-template-rows:auto auto 1fr}
-#azioni{grid-area:azioni;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;margin-top:6px}
-#adesso{flex:1 1 180px;margin:0;min-height:0;font-size:14px}
+/* La prima schermata: a sinistra titolo, schede, un pannello alla volta e Ascolta in basso; a destra la stampa. */
+#palco{grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-areas:"testa vetrina" "schede vetrina" "comandi vetrina" "azioni vetrina";grid-template-rows:auto auto 1fr auto;min-height:100vh;min-height:100dvh;padding-bottom:0}
+#testa h1{font-size:clamp(30px,3.4vw,40px)}
+#intro{font-size:15px;line-height:1.4;color:var(--tenue)}
+#stampa{width:min(100%,calc((100vh - 150px) / var(--rapporto,1.4)))}
+#riga-giro{min-height:24px;text-align:center}
+#riga-giro .nota{margin:0}
+#schede{grid-area:schede;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid rgb(232 223 206/.25);margin-top:6px}
+#schede button{background:transparent;border:0;border-bottom:3px solid transparent;min-height:48px;padding:4px;color:var(--tenue)}
+#schede button[aria-selected=true]{color:var(--giallo);border-bottom-color:var(--giallo);font-weight:600}
+#comandi{padding:16px 0 20px}
+#comandi section{margin:0;padding:0;border:0}
+#comandi h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#azioni{grid-area:azioni;margin:0 -6px;padding-inline:6px;position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#000;border-top:1px solid rgb(232 223 206/.18);padding-top:10px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#adesso{flex:1 0 100%;order:-1;margin:0;min-height:0;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#adesso:empty{display:none}
+#ascolta{flex:1;min-height:56px;border-radius:28px;background:var(--arancio);border-color:var(--arancio);font:400 20px/1 "Russo One",Impact,sans-serif}
+.suona #ascolta{color:var(--arancio)}
+#mescola{min-height:56px;border-radius:28px;padding:8px 20px}
+#spia{bottom:calc(96px + env(safe-area-inset-bottom))}
 #invito{margin:8px 0 0;text-align:center;font-size:14px;font-weight:600;color:var(--giallo)}
-#comandi section{margin-top:14px;padding-top:12px}
-#comandi h2{font-size:24px;margin-bottom:8px}
 #strumenti,#secondi,#ritmi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #secondi{grid-template-columns:repeat(6,minmax(0,1fr))}
-#strumenti button,#secondi button,#ritmi button,#formati button,#ripeti,#varia,#giro,#bottoni-scarica button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:54px;padding:4px 2px;font-size:11px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+#strumenti button,#secondi button,#ritmi button,#formati button,#ripeti,#varia,#giro,#bottoni-scarica button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:54px;padding:4px 2px;font-size:12px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 #strumenti button::before,#secondi button::before,#ritmi button::before,#formati button::before,#ripeti::before,#varia::before,#giro::before,#bottoni-scarica button::before{content:"";flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 #ripeti,#varia,#giro{background:transparent;border:2px solid var(--arancio);color:var(--perla)}
 #ripeti[aria-pressed=true],#giro[aria-pressed=true]{background:var(--arancio);color:#000}
 #formati,#comandi .campi .scelte{gap:4px}
 #formati button,#ripeti,#varia,#giro{min-width:70px}
-#stili{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px;font-size:11px}
-#stili button{font-size:10px;min-width:0}
+#stili{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;font-size:12px}
+#stili button{font-size:12px;min-width:0}
 .scelte.tinte{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}
 .scelte.tinte button{width:auto;min-width:0;height:36px;min-height:36px;padding:1px}
+/* Telefono: titolo, stampa, schede, pannello; Ascolta resta fisso dove arriva il pollice. */
 @media (max-width:760px){
-  #palco{grid-template-columns:minmax(0,1fr);grid-template-areas:"testa" "vetrina" "azioni" "comandi";grid-template-rows:auto}
-  #azioni{position:sticky;bottom:0;z-index:4;background:#000;border-top:2px solid var(--arancio);padding:8px 0 max(8px,env(safe-area-inset-bottom))}
-  #adesso:empty{display:none}
-  #adesso{flex-basis:100%;order:-1}
-  #stampa{width:min(100%,calc(62vh / var(--rapporto,1.4)))}
+  #palco{grid-template-columns:minmax(0,1fr);grid-template-areas:"testa" "vetrina" "schede" "comandi" "azioni";grid-template-rows:auto;align-content:start;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+  #testa h1{font-size:28px}
+  #intro{display:none}
+  #vetrina{margin-top:10px}
+  #stampa{width:min(100%,calc(42vh / var(--rapporto,1.4)));width:min(100%,calc(42svh / var(--rapporto,1.4)))}
+  #vetrina{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+  #stampa,#riga-giro{grid-column:1/-1;justify-self:center}
+  #invito{margin:6px 0 0;font-size:13px;text-align:left}
+  #sotto{margin-top:6px}
+  #sotto button{font-size:14px}
+  #riga-giro{order:1;min-height:20px}
+  #spia{top:max(10px,env(safe-area-inset-top));bottom:auto}
+  #secondi{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .scelte.tinte{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .scelte.tinte button{height:44px;min-height:44px}
 }
+@media (max-width:380px){#ritmi{grid-template-columns:repeat(4,minmax(0,1fr))}#strumenti button{padding-inline:0;letter-spacing:-.02em}}
 :is(#strumenti,#secondi) button[value=orchestra]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M3%2021L15%209M17.5%206.5h.01M7%203v7M7%203l4%202M5.5%2011.5a1.5%201.5%200%201%200%200-3M18%2014v6M18%2014l3%201M16.5%2021.5a1.5%201.5%200%201%200%200-3%27/%3E%3C/svg%3E")}
 :is(#strumenti,#secondi) button[value=campane]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M6%2017c0-8%202-12%206-12s6%204%206%2012M4%2017h16M12%205V2M10%2020a2%202%200%200%200%204%200%27/%3E%3C/svg%3E")}
 :is(#strumenti,#secondi) button[value=corde]{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%20d%3D%27M13%2011l7-7M18%203l3%203M13%2011c-2-3-6-2-6%201-3%200-5%202-4%205s3%205%206%204%203-3%203-4c3%200%204-4%201-6M8.5%2015.5h.01%27/%3E%3C/svg%3E")}
@@ -171,7 +197,7 @@ footer p{max-width:none}
 #ascolta-qui{display:none}
 .pieno{overflow:hidden}
 .pieno #vetrina{position:fixed;inset:0;z-index:10;margin:0;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.pieno #stampa{width:min(100%,calc((100vh - 80px) / var(--rapporto,1.4)));width:min(100%,calc((100dvh - 80px) / var(--rapporto,1.4)))}
+.pieno #stampa{width:min(100%,calc((100vh - 110px) / var(--rapporto,1.4)));width:min(100%,calc((100dvh - 110px) / var(--rapporto,1.4)))}
 .pieno #invito{display:none}
 .pieno #ascolta-qui{display:block}
 
@@ -181,3 +207,6 @@ footer p{max-width:none}
 .sfuma::-moz-range-track{height:16px;background:var(--sfumatura);border:1px solid #8a8378}
 .sfuma::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:32px;margin-top:-9px;background:transparent;border:3px solid var(--perla);box-shadow:0 0 0 2px #000}
 .sfuma::-moz-range-thumb{width:12px;height:26px;background:transparent;border:3px solid var(--perla);border-radius:0;box-shadow:0 0 0 2px #000}
+
+/* Mentre il brano si ripete: lo strumento che suona in questo giro. */
+#strumenti button[aria-current=true]:not([aria-pressed=true]){border-color:var(--giallo);color:var(--giallo)}

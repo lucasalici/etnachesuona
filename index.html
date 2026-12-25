@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L'Etna che suona</title>
 <meta name="description" content="Le scosse dell'Etna diventano un brano ambient e una stampa che si muove. Scegli i giorni, gli strumenti, il ritmo e lo stile, suona la stampa con le dita e scarica l'immagine.">
 <meta property="og:type" content="website">
@@ -35,20 +35,22 @@
   <div id="vetrina">
     <canvas id="stampa" role="img" aria-label="La stampa del periodo scelto"></canvas>
     <p id="invito">Tocca la stampa per suonarla</p>
+    <div id="riga-giro"><p class="nota" id="giro-ora" role="status" hidden></p></div>
     <div id="sotto">
       <button id="ascolta-qui" class="vuoto" type="button">Ascolta</button>
       <button id="intero" class="vuoto" type="button" aria-pressed="false">Schermo intero</button>
     </div>
   </div>
 
-  <div id="azioni">
-    <button id="ascolta" type="button">Ascolta</button>
-    <button id="mescola" class="vuoto" type="button">Mescola</button>
-    <p id="adesso" aria-live="polite"></p>
+  <div id="schede" role="tablist" aria-label="Comandi">
+    <button type="button" role="tab" id="t-giorni" aria-controls="p-giorni" aria-selected="false" tabindex="-1">Giorni</button>
+    <button type="button" role="tab" id="t-musica" aria-controls="p-musica" aria-selected="true">Musica</button>
+    <button type="button" role="tab" id="t-stampa" aria-controls="p-stampa" aria-selected="false" tabindex="-1">Stampa</button>
+    <button type="button" role="tab" id="t-scarica" aria-controls="p-scarica" aria-selected="false" tabindex="-1">Scarica</button>
   </div>
 
   <div id="comandi">
-    <section id="p-giorni" aria-label="Giorni">
+    <section id="p-giorni" role="tabpanel" aria-labelledby="t-giorni" hidden>
       <h2>Giorni</h2>
       <p id="arco"></p>
       <div id="tempo" role="slider" tabindex="0" aria-label="Giorni da suonare" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
@@ -59,7 +61,7 @@
       <p class="nota" id="stato-dati" role="status"></p>
     </section>
 
-    <section id="p-musica" aria-label="Musica">
+    <section id="p-musica" role="tabpanel" aria-labelledby="t-musica">
       <h2>Musica</h2>
       <div class="campo">Primo strumento<div class="scelte" id="strumenti" role="group" aria-label="Primo strumento"></div></div>
       <p class="nota" id="nota-strumenti" hidden></p>
@@ -68,11 +70,12 @@
       <p class="nota" id="nota-ritmo" hidden></p>
       <div class="campi secondo">
         <div class="campo">Durata<div class="scelte" id="durate" role="group" aria-label="Durata del brano"></div></div>
-        <div class="campo">Alla fine<div class="scelte"><button id="ripeti" type="button" aria-pressed="false">Ripeti</button></div></div>
+        <div class="campo">Alla fine<div class="scelte"><button id="ripeti" type="button" aria-pressed="false">Ripeti, variando</button></div></div>
       </div>
+      <p class="nota" id="nota-ripeti" hidden></p>
     </section>
 
-    <section id="p-stampa" aria-label="Stampa">
+    <section id="p-stampa" role="tabpanel" aria-labelledby="t-stampa" hidden>
       <h2>Stampa</h2>
       <div id="stili" role="radiogroup" aria-label="Stile della stampa"></div>
       <p class="nota" id="nota-stile"></p>
@@ -89,7 +92,7 @@
       </div>
     </section>
 
-    <section id="p-scarica" aria-label="Scarica">
+    <section id="p-scarica" role="tabpanel" aria-labelledby="t-scarica" hidden>
       <h2>Scarica</h2>
       <div class="due" id="bottoni-scarica">
         <button id="immagine" class="vuoto" type="button">Scarica l'immagine</button>
@@ -97,6 +100,12 @@
       </div>
       <p class="nota" id="nota-scarica" role="status"></p>
     </section>
+  </div>
+
+  <div id="azioni">
+    <button id="ascolta" type="button">Ascolta</button>
+    <button id="mescola" class="vuoto" type="button">Mescola</button>
+    <p id="adesso" aria-live="polite"></p>
   </div>
 </main>
 
@@ -162,7 +171,7 @@
       <div>
         <h3>Scelte artistiche</h3>
         <p>La scala musicale, gli strumenti, i ritmi, il respiro di fondo e gli echi. Per stare a tempo, ogni nota si sposta al massimo di un dodicesimo di secondo.</p>
-        <p>Nella stampa, il profilo della montagna, il sole, i nove stili e il modo in cui si muovono.</p>
+        <p>Nella stampa, il profilo della montagna, il sole, i dieci stili e il modo in cui si muovono.</p>
         <p>Non è uno strumento scientifico né di allerta.</p>
       </div>
       <div>
@@ -177,7 +186,7 @@
 <footer class="fascia">
   <div>
     <p>Dati: <a href="https://terremoti.ingv.it/" target="_blank" rel="noopener">Istituto Nazionale di Geofisica e Vulcanologia</a>, Osservatorio Nazionale Terremoti, con licenza CC BY 4.0. Gli orari sono nel tempo universale.</p>
-    <p>Caratteri: Big Shoulders Display e Instrument Sans, con licenza OFL.</p>
+    <p>Caratteri: Russo One e Instrument Sans, con licenza OFL.</p>
   </div>
 </footer>
 

@@ -160,7 +160,7 @@
   }
 
   /* ---------- Il fotogramma: quello che si muove ---------- */
-  let esecuzione = null, giro = 0, prossimaNota = 0, sentite = 0, tBattito = -9, tScuoti = -9, fScuoti = 0, vivoFino = 0, giroStili = 0;
+  let esecuzione = null, giro = 0, giri = 0, prossimaNota = 0, sentite = 0, tBattito = -9, tScuoti = -9, fScuoti = 0, vivoFino = 0, giroStili = 0;
 
   function anima() { if (!giro) giro = requestAnimationFrame(fotogramma); }
   // Disegna subito un fotogramma e, se qualcosa si sta muovendo, continua.
@@ -189,6 +189,11 @@
     }
     if (esecuzione) {
       const s = esecuzione.tempo(), brano = esecuzione.brano, D = brano.durata, n = dati.scosse.length;
+      if (esecuzione.giro !== giri) {                          // il brano è ripartito, un poco diverso: la stampa si riapre dal cratere
+        giri = esecuzione.giro; prossimaNota = 0; sentite = 0; giroStili = 0;
+        av.fill(0); vita.quando.fill(0); vita.forza.fill(0);
+        tela.passaggio(); tela.ricomincia(); mostraGiro();
+      }
       // Le note appena passate: accendono la loro scossa, fanno battere e scuotere la stampa.
       while (prossimaNota < brano.note.length && brano.note[prossimaNota].t <= s) {
         const nota = brano.note[prossimaNota++], quando = ora - (s - nota.t);
@@ -216,8 +221,7 @@
           tela.passaggio(); tela.imposta(dati, scelte); comandi(); testi();
         }
       }
-      if (s > (scelte.ripeti ? D + 2.4 : brano.fine)) {
-        if (scelte.ripeti) { esecuzione.ferma(true); esecuzione = null; ascolta(0); return; }
+      if (!scelte.ripeti && s > brano.fine) {
         ferma('Finito. Prova altri strumenti, un altro ritmo o un altro stile.');
         return;
       }
@@ -254,10 +258,17 @@
   $('spia-ferma').addEventListener('click', () => ferma('Fermato.'));
 
   /* ---------- Ascoltare ---------- */
+  // Con il brano che si ripete: il giro in corso, con il suo strumento, sul comando e sotto.
+  function mostraGiro() {
+    const st = esecuzione && scelte.ripeti ? esecuzione.strumenti : null, riga = $('giro-ora');
+    for (const b of $('strumenti').children) { if (st && b.value === st) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+    riga.hidden = !st;
+    if (st) riga.textContent = 'Giro ' + (giri + 1) + ': suona ' + Etna.STRUMENTI[st].nome.toLowerCase() + '.';
+  }
   let sospeso = false;
   function ferma(messaggio) {
     if (!esecuzione) return;
-    esecuzione.ferma(); esecuzione = null;
+    esecuzione.ferma(); esecuzione = null; mostraGiro();
     $('ascolta').textContent = 'Ascolta';
     document.body.classList.remove('suona');
     if (messaggio) $('adesso').textContent = messaggio;
@@ -270,7 +281,7 @@
   function ascolta(da) {
     if (esecuzione && da === undefined) { ferma('Fermato.'); return; }
     const n = dati.scosse.length, daCapo = !da;
-    try { esecuzione = Etna.suona(dati, scelte, da || 0); }
+    try { esecuzione = Etna.suona(dati, scelte, da || 0, da === undefined ? 0 : giri); giri = esecuzione.giro; }
     catch (e) { esecuzione = null; $('adesso').textContent = 'Qui il suono non parte. Prova ad aprire la pagina in un altro browser.'; $('ascolta').textContent = 'Ascolta'; document.body.classList.remove('suona'); return; }
     prossimaNota = 0;
     while (prossimaNota < esecuzione.brano.note.length && esecuzione.brano.note[prossimaNota].t < (da || 0)) prossimaNota++;
@@ -281,6 +292,7 @@
     }
     $('ascolta').textContent = 'Ferma';
     document.body.classList.add('suona');
+    mostraGiro();
     anima();
   }
   // Cambiare strumenti, ritmo o durata mentre suona: il brano riprende dallo stesso punto.
@@ -308,19 +320,21 @@
       Etna.contesto(); inAttesa = note;    // su iPhone il suono parte solo quando il dito si alza
     } catch (e) { /* senza suono resta il segno sulla stampa */ }
   }
+  // Le scelte di adesso: con il brano che cambia strumento, chi suona sopra usa quello del giro.
+  const suonano = () => esecuzione && esecuzione.strumenti && esecuzione.strumenti !== scelte.strumenti ? Object.assign({}, scelte, { strumenti: esecuzione.strumenti }) : scelte;
   function tocco(e, primo) {
     const p = tela.punto(e.clientX, e.clientY), i = tela.vicina(p.x, p.y, p.raggio), ora = secondi();
     if (i >= 0) {                           // sopra una scossa: suona la sua nota e dice che cos'è
       if (i === dito.scossa) return;
       const s = dati.scosse[i];
       dito.scossa = i; dito.grado = null;
-      if (!s.zitta) suona(Etna.noteScossa(scelte, s));
+      if (!s.zitta) suona(Etna.noteScossa(suonano(), s));
       if (!esecuzione) $('adesso').textContent = frase(s);
       accendi(i, s);
       return;
     }
     dito.scossa = -1;
-    const note = Etna.noteLibere(scelte, p.u, p.lato, 0.75);
+    const note = Etna.noteLibere(suonano(), p.u, p.lato, 0.75);
     if (!primo && (note[0].grado === dito.grado || ora - dito.quando < 0.07)) return;   // una nota nuova solo quando cambia
     dito.grado = note[0].grado; dito.quando = ora;
     suona(note);
@@ -439,6 +453,9 @@
     $('ripeti').setAttribute('aria-pressed', String(scelte.ripeti)); $('giro').setAttribute('aria-pressed', String(scelte.giro));
     $('nota-strumenti').textContent = Etna.STRUMENTI[scelte.strumenti].nota;
     $('nota-ritmo').textContent = Etna.RITMI[scelte.ritmo].nota;
+    $('nota-ripeti').hidden = !scelte.ripeti;
+    $('nota-ripeti').textContent = 'Il brano riparte senza pausa, sul tempo, e a ogni giro cambia poco: echi, ritorni, ritmo leggero e respiro di fondo. Ogni tanto, a caso, cambia anche il primo strumento. Le note delle scosse restano quelle vere.';
+    mostraGiro();
     $('nota-stile').textContent = Etna.STILI[scelte.stile].nota + ' Variazione ' + scelte.seme + '.';
     if (!incorniciata) $('nota-scarica').textContent = notaFormato();
   }
@@ -609,6 +626,25 @@
     bottone.disabled = false;
   }
 
+  /* ---------- Le schede: un pannello di comandi alla volta ---------- */
+  const linguette = Array.from($('schede').children);
+  function apriScheda(t) {
+    for (const b of linguette) {
+      const aperta = b === t;
+      b.setAttribute('aria-selected', String(aperta)); b.tabIndex = aperta ? 0 : -1;
+      $(b.getAttribute('aria-controls')).hidden = !aperta;
+    }
+    // Ciò che era nascosto non aveva misure: la linea del tempo e le miniature si disegnano adesso.
+    storia(); miniature();
+  }
+  for (const b of linguette) b.addEventListener('click', () => apriScheda(b));
+  $('schede').addEventListener('keydown', (e) => {
+    const i = linguette.indexOf(e.target), n = linguette.length;
+    const j = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (i < 0 || j === undefined) return;
+    e.preventDefault(); apriScheda(linguette[j]); linguette[j].focus();
+  });
+
   /* ---------- Si parte ---------- */
   ritrova();
   const strumenti = Object.keys(Etna.STRUMENTI).map((n) => [n, Etna.STRUMENTI[n].nome]);
@@ -655,7 +691,7 @@
 
   tutto();
   if (document.fonts && document.fonts.load) {
-    Promise.all([document.fonts.load('800 64px "Big Shoulders Display"'), document.fonts.load('13px "Instrument Sans"')]).then(() => { if (!esecuzione) { disegna(); storia(); } }, () => {});
+    Promise.all([document.fonts.load('400 56px "Russo One"'), document.fonts.load('13px "Instrument Sans"')]).then(() => { if (!esecuzione) { disegna(); storia(); } }, () => {});
   }
   if (window.ResizeObserver) {
     let ritardo = 0;
