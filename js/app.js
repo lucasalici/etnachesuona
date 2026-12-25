@@ -87,7 +87,7 @@
     box.setAttribute('aria-valuemax', String(giorniVista() - lunga()));
     box.setAttribute('aria-valuenow', String(Math.round((f0 - v0) / G)));
     box.setAttribute('aria-valuetext', quando + ', ' + quante(dati.totale));
-    $('arco').textContent = dal + ' – ' + al + ' · ' + quante(dati.totale);
+    $('arco').textContent = dal + ' - ' + al + ' · ' + quante(dati.totale);
   }
 
   // Chi suona una scossa: uno strumento, o due.

@@ -675,7 +675,7 @@
       g.fillStyle = tinta(c.segno); g.textBaseline = 'alphabetic';
       g.font = '400 56px ' + carattere; g.textAlign = 'left'; g.fillText('Etna', z.x0, sc.A - 54);
       g.font = '400 24px ' + carattere; g.textAlign = 'right';
-      g.fillText(Etna.periodo(d.t0, d.t1).join(' – '), z.x1, sc.A - 88);
+      g.fillText(Etna.periodo(d.t0, d.t1).join(' - '), z.x1, sc.A - 88);
       const quante = d.totale > d.scosse.length ? 'le ' + d.scosse.length + ' scosse più forti su ' + d.totale : d.scosse.length === 1 ? '1 scossa' : d.scosse.length + ' scosse';
       g.fillText(quante + ', variazione ' + sc.seme, z.x1, sc.A - 54);
     }
