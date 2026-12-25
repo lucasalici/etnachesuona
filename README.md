@@ -4,7 +4,9 @@
 
 Le scosse registrate sull'Etna negli ultimi tre mesi diventano un brano ambient e una stampa che si muove.
 
-Sito: https://lucasalici.github.io/etnachesuona/
+**[Ascolta L'Etna che suona](https://lucasalici.github.io/etnachesuona/)**
+
+La stampa si suona con le dita e si scarica come immagine.
 
 Sono file HTML, CSS e JavaScript, senza niente da compilare. Per GitHub Pages: Settings > Pages > Deploy from a branch > main, cartella / (root).
 
