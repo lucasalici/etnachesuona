@@ -1,6 +1,6 @@
 # L'Etna che suona
 
-Le scosse registrate sull'Etna negli ultimi trenta giorni diventano un brano ambient e una stampa che si muove.
+Le scosse registrate sull'Etna negli ultimi tre mesi diventano un brano ambient e una stampa che si muove.
 
 Sito: https://lucasalici.github.io/etnachesuona/
 
