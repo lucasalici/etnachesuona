@@ -1,3 +1,5 @@
+[![Il profilo dell'Etna disegnato a linee arancio su fondo nero, con un sole giallo](anteprima.png)](https://lucasalici.github.io/etnachesuona/)
+
 # L'Etna che suona
 
 Le scosse registrate sull'Etna negli ultimi tre mesi diventano un brano ambient e una stampa che si muove.
