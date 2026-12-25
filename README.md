@@ -10,7 +10,7 @@ Sono file HTML, CSS e JavaScript, senza niente da compilare. Per GitHub Pages: S
 
 - Dati: INGV, Osservatorio Nazionale Terremoti, licenza CC BY 4.0. Non è uno strumento scientifico né di allerta.
 - Per aggiornare i dati: `node scripts/aggiorna-dati.js` (serve Node 18 o più recente). Riscrive `data/scosse.js` con gli ultimi 90 giorni chiesti all'INGV.
-- Codice: licenza MIT. Caratteri: licenza OFL (testi nella cartella fonts).
+- Caratteri: licenza OFL (testi nella cartella fonts).
 
 ## La filosofia
 
@@ -19,5 +19,9 @@ Ogni progetto parte da idee mie. Poi le porto a più AI per lo sviluppo delle ap
 Le scelte editoriali e la direzione artistica restano mie. E anche il gusto nel realizzare qualcosa che, da solo, non sarei riuscito a fare.
 
 Le AI mi servono per provare, discutere e costruire.
+
+## Licenza
+
+Tutti i diritti riservati. Il codice si può leggere su GitHub, ma codice, grafica e musica non si possono copiare né riutilizzare senza il mio permesso. Fanno eccezione i dati dell'INGV (CC BY 4.0) e i caratteri (OFL), che hanno le licenze dei loro autori.
 
 Un progetto di [Luca Salici](https://www.lucasalici.it/).
