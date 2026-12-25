@@ -9,6 +9,7 @@ Sito: https://lucasalici.github.io/etnachesuona/
 Sono file HTML, CSS e JavaScript, senza niente da compilare. Per GitHub Pages: Settings > Pages > Deploy from a branch > main, cartella / (root).
 
 - Dati: INGV, Osservatorio Nazionale Terremoti, licenza CC BY 4.0. Non è uno strumento scientifico né di allerta.
+- Per aggiornare i dati: `node scripts/aggiorna-dati.js` (serve Node 18 o più recente). Riscrive `data/scosse.js` con gli ultimi 90 giorni chiesti all'INGV.
 - Codice: licenza MIT. Caratteri: licenza OFL (testi nella cartella fonts).
 
 ## La filosofia
