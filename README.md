@@ -14,6 +14,8 @@ Sono file HTML, CSS e JavaScript, senza niente da compilare. Per GitHub Pages: S
 - Per aggiornare i dati: `node scripts/aggiorna-dati.js` (serve Node 18 o più recente). Riscrive `data/scosse.js` con gli ultimi 90 giorni chiesti all'INGV.
 - Caratteri: licenza OFL (testi nella cartella fonts).
 
+Versione 0.90
+
 ## La filosofia
 
 Ogni progetto parte da idee mie. Poi le propongo a diverse intelligenze artificiali generative per lo sviluppo delle applicazioni, mettendo a confronto approcci e soluzioni differenti.
