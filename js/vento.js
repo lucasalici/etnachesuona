@@ -34,7 +34,7 @@
 
   Etna.scarica = async function (prendi, basi, t0, t1) {
     const risposta = await prendi(basi[0]);
-    if (!risposta.ok) throw new Error('risposta ' + risposta.status);
+    if (!risposta.ok) throw new Error('errore ' + risposta.status);
     const dati = await risposta.json();
     const blocchi = Etna.blocchi(dati.hourly).filter((b) => b.t >= t0 && b.t < t1);
     if (!blocchi.length) throw new Error('nessun dato');

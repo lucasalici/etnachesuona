@@ -546,7 +546,8 @@
       stato('Vento da Open-Meteo fino ' + fino() + '.');
     } catch (e) {
       const testo = archivio.folate.length ? 'Il vento nuovo adesso non arriva: senti l\'ultimo ricevuto.' : 'Il vento adesso non arriva. Riprova più tardi.';
-      stato(testo); $('avviso-vento').textContent = testo; $('avviso-vento').hidden = false;
+      const motivo = ' (' + String((e && e.message) || e).slice(0, 80) + ')';
+      stato(testo + motivo); $('avviso-vento').textContent = testo + motivo; $('avviso-vento').hidden = false;
       return;
     }
     vista1 = archivio.a;
