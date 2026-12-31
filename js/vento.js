@@ -32,13 +32,24 @@
   // lon e mag servono al resto della pagina: mag è la velocità in scala ridotta (grandezza del segno).
   Etna.blocco = (t, vel, dir, temp, pioggia, neve) => ({ t, vel, dir, temp, pioggia, neve, lon: 15, mag: vel / 12, prof: 0, luogo: '' });
 
+  // Prima il file che GitHub aggiorna ogni giorno; se manca o è vecchio, la richiesta diretta a Open-Meteo.
+  Etna.ARCHIVIO = 'https://raw.githubusercontent.com/lucasalici/etnachesuona/main/data/vento.json';
   Etna.scarica = async function (prendi, basi, t0, t1) {
-    const risposta = await prendi(basi[0]);
-    if (!risposta.ok) throw new Error('errore ' + risposta.status);
-    const dati = await risposta.json();
-    const blocchi = Etna.blocchi(dati.hourly).filter((b) => b.t >= t0 && b.t < t1);
-    if (!blocchi.length) throw new Error('nessun dato');
-    return blocchi;
+    let meglio = [], errore = null;
+    for (const base of basi) {
+      try {
+        const risposta = await prendi(base);
+        if (!risposta.ok) throw new Error('errore ' + risposta.status);
+        const dati = await risposta.json();
+        const blocchi = Etna.blocchi(dati.hourly).filter((b) => b.t >= t0 && b.t < t1);
+        if (!blocchi.length) throw new Error('nessun dato');
+        const ultimo = (l) => l.length ? l[l.length - 1].t : 0;
+        if (ultimo(blocchi) > ultimo(meglio)) meglio = blocchi;
+        if (ultimo(meglio) >= t1 - 2 * G) break;
+      } catch (e) { errore = e; }
+    }
+    if (!meglio.length) throw errore || new Error('nessun dato');
+    return meglio;
   };
 
   // Poche note, lente: fino a una settimana una ogni 12 ore, fino a un mese una al giorno, oltre una ogni due giorni.

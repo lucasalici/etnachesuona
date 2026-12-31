@@ -9,7 +9,7 @@
   const LUNGHEZZE = [[7, '1 settimana'], [14, '2 settimane'], [30, '1 mese'], [90, '3 mesi']];
   const DURATE = [[30, '30 secondi'], [60, '1 minuto'], [120, '2 minuti']];
   // Dove chiedere il vento.
-  const BASI = [Etna.SERVIZIO];
+  const BASI = [Etna.ARCHIVIO, Etna.SERVIZIO];
   const VOCI = { campana: 'la campana', corda: 'la corda', tamburo: 'il tamburo', coro: 'il coro', legno: 'il legno', carillon: 'il carillon',
     piano: 'il piano elettrico', sintesi: 'il synth acido', velluto: 'il synth morbido', quadra: "l'onda quadra",
     marranzano: 'il marranzano', friscaletto: 'il friscaletto' };
@@ -543,7 +543,7 @@
       Etna.unisci(nuovo, blocchi, oggi - VISTA * G, oggi);
       archivio = nuovo; $('avviso-vento').hidden = true;
       try { localStorage.setItem(CHIAVE + 'vento', JSON.stringify(blocchi)); } catch (e) { /* si richiederà */ }
-      stato('Vento da Open-Meteo fino ' + fino() + '.');
+      stato('Vento da Open-Meteo fino ' + Etna.al(Etna.data(blocchi[blocchi.length - 1].t, true)) + '.');
     } catch (e) {
       const testo = archivio.folate.length ? 'Il vento nuovo adesso non arriva: senti l\'ultimo ricevuto.' : 'Il vento adesso non arriva. Riprova più tardi.';
       const motivo = ' (' + String((e && e.message) || e).slice(0, 80) + ')';
