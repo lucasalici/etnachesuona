@@ -1,7 +1,7 @@
 name: Scarica il vento
 on:
   schedule:
-    - cron: '23 1,7,13 * * *'
+    - cron: '23 1 * * *'
   workflow_dispatch:
   push:
     branches: [main]
