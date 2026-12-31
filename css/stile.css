@@ -85,7 +85,6 @@ button:disabled{opacity:.4;cursor:default}
 .arancio :focus-visible,.perla :focus-visible{outline-color:#000}
 .perla a{text-decoration-thickness:2px;text-underline-offset:3px}
 
-/* I terremoti che hanno fatto danni: una riga ciascuno, con il collegamento alla fonte */
 .danni{margin-top:28px;padding-top:20px;border-top:2px solid #000}
 .danni p{max-width:76ch}
 #forti{list-style:none;padding:0;margin:14px 0;border-top:1px solid rgb(0 0 0/.45)}

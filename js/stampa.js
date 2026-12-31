@@ -10,11 +10,11 @@
   const GIORNO = 864e5, GIRO = Math.PI * 2;
 
   // Quattro toni, sempre gli stessi. In ogni colore si scambiano i ruoli:
-  // fondo è la carta, segno il disegno, accento le scosse, luce le scosse più forti e ciò che si accende, sole il disco.
+  // fondo è la carta, segno il disegno, accento le folate, luce le folate più forti e ciò che si accende, sole il disco.
   Etna.TONI = { nero: '#000000', arancio: '#E27B45', giallo: '#F5B301', perla: '#E8DFCE' };
   const TONI = Etna.TONI;
   // La tavolozza: i quattro toni di partenza e sette colori del vulcano. Si mescolano in tre ruoli:
-  // fondo (la carta), disegno (la montagna) e scosse. Il colore delle scosse più forti si sceglie da solo.
+  // fondo (la carta), disegno (la montagna) e folate. Il colore delle folate più forti si sceglie da solo.
   Etna.TAVOLOZZA = {
     nero: ['Nero', TONI.nero], arancio: ['Arancio', TONI.arancio], giallo: ['Giallo uovo', TONI.giallo], magma: ['Arancione magma', '#FF5500'],
     scarlatto: ['Rosso scarlatto', '#D92600'], cremisi: ['Rosso cremisi', '#990F02'], borgogna: ['Borgogna bruciato', '#5E0B05'],
@@ -43,7 +43,7 @@
   // Le combinazioni delle versioni di prima, ritrovate con i colori nuovi.
   Etna.VECCHI = { nero: 'nero-arancio-perla', arancio: 'arancio-nero-perla', giallo: 'giallo-nero-arancio', perla: 'perla-nero-arancio' };
 
-  // Da "fondo-disegno-scosse" ai cinque ruoli che usano gli stili.
+  // Da "fondo-disegno-folate" ai cinque ruoli che usano gli stili.
   Etna.colori = function (testo) {
     let p = String(Etna.VECCHI[testo] || testo).split('-');
     if (p.length !== 3 || !p.every((n) => hexDi(n))) p = Etna.VECCHI.nero.split('-');
@@ -111,17 +111,17 @@
       scuro: c.scuro,
       // La lava prende i colori del disegno e della luce; con un disegno scuro resta del suo colore naturale.
       lava: c.disegnoScuro ? [ARANCIO, GIALLO] : [rgb(c.segno), rgb(c.luce)],
-      fitta: Math.min(1, Math.sqrt(12 / Math.max(1, dati.scosse.length))),   // 1 con poche scosse, scende quando sono tante
+      fitta: Math.min(1, Math.sqrt(12 / Math.max(1, dati.folate.length))),   // 1 con poche folate, scende quando sono tante
       sup: (x) => zona.y0 + picco * (1 - campana(x)),          // la superficie della montagna
       x: (p) => zona.x0 + (zona.x1 - zona.x0) * p,             // il giorno diventa una posizione
       caso: (n) => caso(seme * 7919 + n * 104729 + 1)
     };
   };
 
-  // Da magnitudo 2 in su una scossa prende il colore della luce.
+  // Da forza 2 in su una folata prende il colore della luce.
   const accesa = (s) => !s.zitta && s.forza >= 0.7;
 
-  // Il segno delle scosse che non suonano: un cerchio vuoto.
+  // Il segno delle folate che non suonano: un cerchio vuoto.
   function anello(g, sc, x, y, r) {
     g.beginPath(); g.arc(x, y, Math.max(0.1, r), 0, GIRO);
     g.fillStyle = tinta(sc.col.fondo); g.fill();
@@ -137,7 +137,7 @@
     g.strokeStyle = tinta(sc.col.luce, alfa); g.lineWidth = largo; g.stroke();
   }
 
-  // Quanto è viva adesso la nota di una scossa: 1 appena suona, poi scende.
+  // Quanto è viva adesso la nota di una folata: 1 appena suona, poi scende.
   function battuta(v, i, coda, lungo) {
     if (!v || !v.forza || !(v.forza[i] > 0)) return 0;
     const eta = v.t - v.quando[i];
@@ -213,10 +213,10 @@
     /* ---------- Linee ---------- */
     linee: {
       nome: 'Linee',
-      nota: "Il profilo dell'Etna in linee sottili: ogni scossa le piega intorno al suo punto. Dietro, un sole.",
+      nota: "Il profilo dell'Etna in linee sottili: ogni soffio le piega intorno al suo punto. Dietro, un sole.",
       modello(sc) {
         const z = sc.zona, r = sc.caso(1), base = z.y0 + sc.picco, alto = z.y1 - base;
-        // Con tante scosse le linee sono meno: restano leggibili e il disegno resta leggero.
+        // Con tante folate le linee sono meno: restano leggibili e il disegno resta leggero.
         const n = Math.max(20, Math.round((58 + r() * 22) * alto / 790 * (0.6 + 0.4 * sc.fitta))), onde = 0.08 + r() * 0.1, f1 = 0.005 + r() * 0.01, mossa = 3 + r() * 8, fase = r() * 6;
         const lato = r() < 0.5 ? -1 : 1, sole = { x: sc.xc + lato * (150 + r() * 90), y: z.y0 + sc.picco * (0.22 + r() * 0.3), r: 72 + r() * 44 };
         const passi = Math.floor((z.x1 - z.x0) / 4) + 1, y0 = new Float32Array(n * passi), sp = new Float32Array(n * passi);
@@ -225,7 +225,7 @@
           const u = i / (n - 1), x = z.x0 + j * 4;
           y0[i * passi + j] = linea(u, x) + mossa * u * Math.sin(x * f1 + i * 0.13 + fase);
         }
-        const ev = sc.dati.scosse.map((s, e) => {
+        const ev = sc.dati.folate.map((s, e) => {
           const ex = sc.x(s.p), ey = linea(0.04 + 0.9 * s.u, ex), raggio = 28 + 84 * s.forza, amp = s.zitta ? 0 : (6 + 18 * s.forza) * (0.4 + 0.6 * sc.fitta), ph = sc.caso(20 + e)() * 6, idx = [], val = [];
           if (amp) for (let q = 0; q < n * passi; q++) {
             const d = Math.hypot(z.x0 + (q % passi) * 4 - ex, (y0[q] - ey) * 1.25);
@@ -238,7 +238,7 @@
       tutto(g, sc, m, av, v) {
         const c = sc.col, z = sc.zona, n = m.n, P = m.passi;
         g.fillStyle = tinta(c.fondo); g.fillRect(-40, -40, 1080, sc.A + 80);
-        // Ogni scossa piega le linee quanto è comparsa; sulla sua nota le fa tremare un momento.
+        // Ogni folata piega le linee quanto è comparsa; sulla sua nota le fa tremare un momento.
         m.ev.forEach((e, i) => {
           let q = esce(av ? av[i] : 1);
           if (q > 0 && v && v.forza && v.forza[i] > 0) {
@@ -286,10 +286,10 @@
     /* ---------- Lavico ---------- */
     lavico: {
       nome: 'Lavico',
-      nota: 'Una sezione del vulcano: da ogni scossa una vena incandescente sale verso la superficie. Le più recenti sono le più calde.',
+      nota: 'Una sezione del vulcano: da ogni soffio una vena incandescente sale verso la superficie. Le più recenti sono le più calde.',
       modello(sc) {
         const z = sc.zona, N = 34;
-        const ev = sc.dati.scosse.map((s, i) => {
+        const ev = sc.dati.folate.map((s, i) => {
           const r = sc.caso(40 + i), ex = sc.x(s.p), su = sc.sup(ex), ey = su + 34 + s.u * (z.y1 - su - 68);
           const deriva = (sc.xc - ex) * (0.12 + r() * 0.2), ampiezza = 12 + 26 * r(), fase = r() * 50;
           const vena = [];
@@ -352,9 +352,9 @@
           g.strokeStyle = tinta(sc.lava[0], 0.65); g.lineWidth = 2.4; g.stroke();
         }
       },
-      // Le vene stanno dentro la roccia: il ritaglio si apre una volta sola per tutte le scosse da disegnare.
+      // Le vene stanno dentro la roccia: il ritaglio si apre una volta sola per tutte le folate da disegnare.
       apri(g, sc) { percorsoRoccia(g, sc); g.clip(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round'; },
-      scossa(g, sc, m, i, a) {
+      folata(g, sc, m, i, a) {
         const e = m.ev[i];
         if (e.zitta) return;
         const alone = calore(0.24 + 0.2 * e.caldo, sc.lava), corpo = calore(0.42 + 0.3 * e.caldo, sc.lava), cuore = calore(0.72 + 0.28 * e.caldo, sc.lava);
@@ -376,7 +376,7 @@
         camera.addColorStop(0, tinta(cuore, 0.95)); camera.addColorStop(0.3, tinta(corpo, 0.7 * luce)); camera.addColorStop(1, tinta(alone, 0));
         g.fillStyle = camera; g.beginPath(); g.arc(e.ex, e.ey, Math.max(0.1, R), 0, GIRO); g.fill();
       },
-      // Quello che sta fuori dal ritaglio: il cerchio vuoto delle scosse forti e i lapilli sopra la superficie.
+      // Quello che sta fuori dal ritaglio: il cerchio vuoto delle folate forti e i lapilli sopra la superficie.
       fuori(g, sc, m, i, a) {
         const e = m.ev[i];
         if (e.zitta) { anello(g, sc, e.ex, e.ey, 14 * rimbalza(a * 3)); return; }
@@ -430,11 +430,11 @@
     /* ---------- Materico ---------- */
     materico: {
       nome: 'Materico',
-      nota: 'Colore spesso e crosta: la montagna è una massa ruvida, e ogni scossa la crepa.',
-      scuote: 1.7,
+      nota: 'Colore spesso e crosta: la montagna è una massa ruvida, e ogni soffio ci lascia un segno.',
+      muove: 1.7,
       modello(sc) {
         const z = sc.zona;
-        const ev = sc.dati.scosse.map((s, i) => {
+        const ev = sc.dati.folate.map((s, i) => {
           const r = sc.caso(60 + i), ex = sc.x(s.p), su = sc.sup(ex), ey = su + 44 + s.u * (z.y1 - su - 88), crepe = [];
           // Una crepa avanza a zig-zag, si assottiglia e ogni tanto si divide.
           const cresce = (x, y, ang, lungo, w, livello) => {
@@ -472,7 +472,7 @@
         rilievo(g, sc, 0.55);
         g.restore();
       },
-      scossa(g, sc, m, i, a) {
+      folata(g, sc, m, i, a) {
         const e = m.ev[i], c = sc.col, q = esce(a), s = rimbalza(a * 2.5);
         if (e.zitta) { anello(g, sc, e.ex, e.ey, 14 * rimbalza(a * 3)); return; }
         // Ogni crepa è una lama: larga dove nasce, a punta dove finisce. "stretta" la restringe verso il centro.
@@ -523,11 +523,11 @@
     /* ---------- Bauhaus ---------- */
     bauhaus: {
       nome: 'Bauhaus',
-      nota: 'Geometria piatta: cerchio se la scossa è vicina alla superficie, quadrato a media profondità, triangolo se è profonda.',
+      nota: 'Geometria piatta: cerchio se il vento è forte, quadrato medio, triangolo se è calmo.',
       modello(sc) {
         const z = sc.zona, r = sc.caso(7), verso = r() < 0.5 ? -1 : 1, cima = z.y0 + 30;
         const sole = { x: sc.xc + verso * (150 + r() * 60), y: cima + sc.picco * 0.75, r: 150 + r() * 50 };
-        return { verso, cima, sole, ev: sc.dati.scosse.map((s) => ({
+        return { verso, cima, sole, ev: sc.dati.folate.map((s) => ({
           ex: sc.x(0.04 + s.p * 0.92), ey: z.y0 + 70 + s.u * (z.y1 - z.y0 - 150), r: (16 + 58 * s.forza) * (0.35 + 0.65 * sc.fitta),
           banda: s.banda, gira: s.lato * 0.6, forza: s.forza, zitta: s.zitta, accesa: accesa(s)
         })) };
@@ -557,7 +557,7 @@
         g.strokeStyle = tinta(NERO); g.lineWidth = 6; g.lineJoin = 'miter'; g.stroke();
         if (e.forza > 0.5) { forma(g, e.ex, e.ey, R * 0.42, e.banda, giro); g.fillStyle = tinta(NERO); g.fill(); }
       },
-      scossa(g, sc, m, i, a) {
+      folata(g, sc, m, i, a) {
         const e = m.ev[i], q = rimbalza(a * 1.6), su = sc.zona.y0 - 10;
         if (sc.fitta > 0.5) {                                                    // il filo a piombo
           g.strokeStyle = tinta(sc.scuro ? sc.col.accento : NERO); g.lineWidth = 3; g.lineCap = 'butt';
@@ -587,11 +587,11 @@
     /* ---------- Onde ---------- */
     onde: {
       nome: 'Onde',
-      nota: "Da ogni scossa partono cerchi come in uno stagno, più larghi se è forte. Dove si incontrano, il disegno vibra.",
+      nota: "Da ogni soffio partono cerchi come in uno stagno, più larghi se è forte. Dove si incontrano, il disegno vibra.",
       anelli: 3,
       modello(sc) {
         const z = sc.zona, passo = 9 + sc.caso(11)() * 4;
-        const ev = sc.dati.scosse.map((s) => {
+        const ev = sc.dati.folate.map((s) => {
           const ex = sc.x(s.p), su = sc.sup(ex), ey = su + 34 + s.u * (z.y1 - su - 68), R = s.zitta ? 0 : (70 + 310 * s.forza) * (0.3 + 0.7 * sc.fitta);
           return { ex, ey, R, K: Math.max(2, Math.round(R / passo)), r: (5 + 12 * s.forza) * (0.5 + 0.5 * sc.fitta), zitta: s.zitta, accesa: accesa(s) };
         });
@@ -604,9 +604,9 @@
         for (let x = 0; x <= 1000; x += 5) { if (x) g.lineTo(x, sc.sup(x)); else g.moveTo(x, sc.sup(x)); }
         g.strokeStyle = tinta(c.segno); g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
       },
-      // Le onde restano dentro la montagna: il ritaglio si apre una volta sola per tutte le scosse da disegnare.
+      // Le onde restano dentro la montagna: il ritaglio si apre una volta sola per tutte le folate da disegnare.
       apri(g, sc) { percorsoRoccia(g, sc); g.clip(); },
-      scossa(g, sc, m, i, a) {
+      folata(g, sc, m, i, a) {
         const e = m.ev[i];
         if (e.zitta) return;                                 // il suo cerchio vuoto lo disegna "cima"
         const fin = e.K * esce(a);
@@ -616,7 +616,7 @@
           g.beginPath(); g.arc(e.ex, e.ey, k * m.passo, 0, GIRO); g.stroke();
         }
       },
-      // I punti delle scosse stanno sopra tutte le onde.
+      // I punti delle folate stanno sopra tutte le onde.
       cima(g, sc, m, av, v) {
         m.ev.forEach((e, i) => {
           const a = av ? av[i] : 1;
@@ -669,14 +669,14 @@
       }
       g.stroke();
       g.strokeStyle = tinta(c.accento); g.lineWidth = 3.2; g.beginPath();
-      for (const s of d.scosse) { const x = z.x0 + largo * s.p; g.moveTo(x, y - 9); g.lineTo(x, y + 18); }
+      for (const s of d.folate) { const x = z.x0 + largo * s.p; g.moveTo(x, y - 9); g.lineTo(x, y + 18); }
       g.stroke();
       const carattere = '"Russo One", Impact, "Arial Black", sans-serif';
       g.fillStyle = tinta(c.segno); g.textBaseline = 'alphabetic';
       g.font = '400 56px ' + carattere; g.textAlign = 'left'; g.fillText('Etna', z.x0, sc.A - 54);
       g.font = '400 24px ' + carattere; g.textAlign = 'right';
       g.fillText(Etna.periodo(d.t0, d.t1).join(' - '), z.x1, sc.A - 88);
-      const quante = d.totale > d.scosse.length ? 'le ' + d.scosse.length + ' scosse più forti su ' + d.totale : d.scosse.length === 1 ? '1 scossa' : d.scosse.length + ' scosse';
+      const quante = 'vento';
       g.fillText(quante + ', variazione ' + sc.seme, z.x1, sc.A - 54);
     }
     if (cursore !== null && cursore !== undefined) {
@@ -694,7 +694,7 @@
     }
   }
 
-  // La tela: tiene in memoria il fondo e le scosse già comparse, così l'animazione resta leggera.
+  // La tela: tiene in memoria il fondo e le folate già comparse, così l'animazione resta leggera.
   Etna.creaTela = function (canvas) {
     const g = canvas.getContext('2d');
     let sc = null, m = null, stile = null, opz = null, base = null, chiaveBase = '', fatto = null, gFatto = null, finiti = null;
@@ -718,12 +718,12 @@
         inizioPassaggio = adesso();
       },
       vivo() { return !!vecchia; },
-      // Dove cade un tocco: posizione in millesimi, profondità (da 0 in alto a 1 in basso) e lato.
+      // Dove cade un tocco: posizione in millesimi, altezza (da 0 in alto a 1 in basso) e lato.
       punto(clientX, clientY) {
         const r = canvas.getBoundingClientRect(), x = (clientX - r.left) / r.width * 1000, y = (clientY - r.top) / r.width * 1000, z = sc.zona;
         return { x, y, u: stringi((y - z.y0) / (z.y1 - z.y0)), lato: Math.max(-0.8, Math.min(0.8, (x - 500) / 500 * 0.8)), raggio: Math.max(30, 22000 / Math.max(1, r.width)) };
       },
-      // La scossa più vicina a un punto, o -1 se non ce n'è una entro il raggio.
+      // La folata più vicina a un punto, o -1 se non ce n'è una entro il raggio.
       vicina(x, y, raggio) {
         let meglio = -1, minimo = raggio * raggio;
         m.ev.forEach((e, i) => { const d = (e.ex - x) * (e.ex - x) + (e.ey - y) * (e.ey - y); if (d <= minimo) { minimo = d; meglio = i; } });
@@ -732,21 +732,21 @@
       disegna(av, cursore, v) {
         const W = canvas.width, H = canvas.height, k = W / 1000, n = m.ev.length;
         sc.k = k;
-        // Il movimento d'insieme: un piccolo balzo a ogni battuta, uno scossone sulle note più forti.
+        // Il movimento d'insieme: un piccolo balzo a ogni battuta, uno sobbalzo sulle note più forti.
         let s = 1, ox = 0, oy = 0;
         if (v && v.suona && !sc.mini) {
-          const quanto = v.scuoti * (stile.scuote || 1);
+          const quanto = v.muovi * (stile.muove || 1);
           s = 1 + 0.006 * v.battito + 0.014 * quanto;
           ox = Math.sin(v.t * 61) * quanto * 5 * k; oy = Math.cos(v.t * 53) * quanto * 4 * k;
         }
         const piano = (ctx) => ctx.setTransform(k, 0, 0, k, 0, 0);
         const arte = (ctx) => ctx.setTransform(k * s, 0, 0, k * s, (W - W * s) / 2 + ox, (H - H * s) / 2 + oy);
         g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-        // Disegna un gruppo di scosse: prima quello che sta dentro il ritaglio dello stile (se ne ha uno), poi quello che sta fuori.
+        // Disegna un gruppo di folate: prima quello che sta dentro il ritaglio dello stile (se ne ha uno), poi quello che sta fuori.
         const gruppo = (ctx, quali, quanto) => {
           if (!quali.length) return;
           if (stile.apri) { ctx.save(); stile.apri(ctx, sc, m); }
-          for (const i of quali) stile.scossa(ctx, sc, m, i, quanto ? quanto[i] : 1);
+          for (const i of quali) stile.folata(ctx, sc, m, i, quanto ? quanto[i] : 1);
           if (stile.apri) ctx.restore();
           if (stile.fuori) for (const i of quali) stile.fuori(ctx, sc, m, i, quanto ? quanto[i] : 1);
         };

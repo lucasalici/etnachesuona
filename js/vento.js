@@ -8,7 +8,7 @@
 
   Etna.SERVIZIO = 'https://api.open-meteo.com/v1/forecast?latitude=37.751&longitude=14.993&elevation=3300' +
     '&hourly=wind_speed_10m,wind_direction_10m,temperature_2m,precipitation,snowfall&past_days=92&forecast_days=1&timezone=UTC';
-  Etna.MAX_SCOSSE = 400;
+  Etna.MAX_FOLATE = 400;
   Etna.SOGLIA_SILENZIO = 1e9;
 
   const PUNTI = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ovest', 'ovest', 'nord-ovest'];
@@ -59,8 +59,8 @@
   Etna.finestra = function (archivio, t0, t1) {
     let massima = null;
     const giorni = (t1 - t0) / G, passo = giorni <= 7 ? 12 * ORE : giorni <= 30 ? G : 2 * G;
-    const note = Etna.raggruppa(archivio.scosse.filter((s) => s.t >= t0 && s.t < t1), t0, passo);
-    const scosse = note.map((s, i) => {
+    const note = Etna.raggruppa(archivio.folate.filter((s) => s.t >= t0 && s.t < t1), t0, passo);
+    const folate = note.map((s, i) => {
       // Ogni nota si appoggia alle due vicine: il vento cambia piano, senza salti.
       const vel = (s.vel * 2 + (note[i - 1] || s).vel + (note[i + 1] || s).vel) / 4;
       s = Object.assign({}, s, { vel, mag: vel / 12 });
@@ -69,13 +69,13 @@
       return Object.assign({}, s, { p: (s.t - t0) / (t1 - t0), u, prof: 30 * u * u, forza: stringi(s.vel / 35, 0.12, 1),
         lato: 0.8 * Math.sin(s.dir * Math.PI / 180), banda: s.vel < 10 ? 2 : s.vel < 22 ? 1 : 0, zitta: false });
     });
-    return { scosse, t0, t1, giorni: (t1 - t0) / G, totale: scosse.length, massima };
+    return { folate, t0, t1, giorni: (t1 - t0) / G, totale: folate.length, massima };
   };
 
   // Sulla linea del tempo ogni barra è la velocità media di un giorno.
   Etna.conteggi = function (archivio, t0, t1) {
     const giorni = Math.max(1, Math.round((t1 - t0) / G)), somma = new Float32Array(giorni), n = new Uint16Array(giorni);
-    for (const s of archivio.scosse) {
+    for (const s of archivio.folate) {
       if (s.t < t0 || s.t >= t1) continue;
       const g = Math.min(giorni - 1, Math.floor((s.t - t0) / G)); somma[g] += s.vel; n[g]++;
     }
@@ -86,8 +86,8 @@
 
   // La temperatura media del periodo sceglie i colori.
   Etna.coloriDelFreddo = function (dati) {
-    if (!dati.scosse.length) return 'nero-arancio-perla';
-    const media = dati.scosse.reduce((t, s) => t + s.temp, 0) / dati.scosse.length;
+    if (!dati.folate.length) return 'nero-arancio-perla';
+    const media = dati.folate.reduce((t, s) => t + s.temp, 0) / dati.folate.length;
     return media < 2 ? 'ionio-perla-giallo' : media < 10 ? 'nero-arancio-perla' : 'arancio-nero-perla';
   };
 
@@ -96,8 +96,8 @@
   Etna.componi = function (dati, opz) {
     const brano = componi(dati, opz);
     const tocco = (t, voce, hz, forza, lato) => brano.note.push({ t: Math.round(t / brano.sedicesimo) * brano.sedicesimo,
-      voce, hz, forza, lato, scossa: -1, ruolo: 'ritmo', breve: false, strato: 1 });
-    dati.scosse.forEach((s, i) => {
+      voce, hz, forza, lato, folata: -1, ruolo: 'ritmo', breve: false, strato: 1 });
+    dati.folate.forEach((s, i) => {
       const t = s.p * brano.durata;
       if (s.neve > 1) tocco(t + brano.sedicesimo * 2, 'carillon', 880, 0.22, -s.lato);
       else if (s.pioggia > 5) tocco(t + brano.sedicesimo * (1 + i % 3), 'campanaccio', 880, 0.3, -s.lato);

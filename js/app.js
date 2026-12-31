@@ -4,11 +4,11 @@
 (function () {
   'use strict';
   const Etna = window.Etna, G = Etna.GIORNO, $ = (id) => document.getElementById(id);
-  const CHIAVE = 'etna-che-suona:';
+  const CHIAVE = 'etna-vento:';
   const VISTA = 90;   // i giorni sulla linea del tempo: sempre gli ultimi novanta
   const LUNGHEZZE = [[7, '1 settimana'], [14, '2 settimane'], [30, '1 mese'], [90, '3 mesi']];
   const DURATE = [[30, '30 secondi'], [60, '1 minuto'], [120, '2 minuti']];
-  // Dove chiedere le scosse: l'INGV, direttamente.
+  // Dove chiedere il vento.
   const BASI = [Etna.SERVIZIO];
   const VOCI = { campana: 'la campana', corda: 'la corda', tamburo: 'il tamburo', coro: 'il coro', legno: 'il legno', carillon: 'il carillon',
     piano: 'il piano elettrico', sintesi: 'il synth acido', velluto: 'il synth morbido', quadra: "l'onda quadra",
@@ -23,7 +23,7 @@
   const secondi = () => performance.now() / 1000;
 
   /* ---------- Le scelte, ricordate da una visita all'altra ---------- */
-  const scelte = { strumenti: 'orchestra', secondo: 'nessuno', ritmo: 'giorni', durata: 60, stile: 'linee', colore: 'nero-arancio-perla', formato: 'poster', seme: 1, lunga: 30, ripeti: false, giro: false };
+  const scelte = { strumenti: 'orchestra', secondo: 'nessuno', ritmo: 'giorni', durata: 60, stile: 'linee', colore: 'nero-arancio-perla', formato: 'poster', seme: 1, lunga: 30, auto: true, ripeti: false, giro: false };
   function ritrova() {
     try {
       const v = JSON.parse(localStorage.getItem(CHIAVE + 'scelte')) || {};
@@ -41,21 +41,25 @@
       if (Etna.FORMATI[v.formato]) scelte.formato = v.formato;
       if (Number.isInteger(v.seme) && v.seme > 0 && v.seme < 100000) scelte.seme = v.seme;
       if (LUNGHEZZE.some((l) => l[0] === v.lunga)) scelte.lunga = v.lunga;
+      scelte.auto = v.auto !== false;
       scelte.ripeti = v.ripeti === true; scelte.giro = v.giro === true;
     } catch (e) { /* restano le scelte di partenza */ }
   }
   function ricorda() { try { localStorage.setItem(CHIAVE + 'scelte', JSON.stringify(scelte)); } catch (e) { /* senza memoria si va avanti lo stesso */ } }
 
   /* ---------- L'archivio e il periodo scelto ---------- */
-  let archivio = Etna.daPacchetto(window.ETNA_DATI);
-  if (archivio.da === null) archivio.da = archivio.a = Etna.giorno(Date.now()) - VISTA * G;
+  let archivio = Etna.nuovoArchivio();
+  // Il browser tiene l'ultimo vento vero ricevuto: serve se il servizio non risponde.
+  let salvato = [];
+  try { salvato = JSON.parse(localStorage.getItem(CHIAVE + 'vento')) || []; } catch (e) { /* niente di salvato */ }
+  Etna.unisci(archivio, salvato, Etna.giorno(Date.now()) - VISTA * G, Etna.giorno(Date.now()));
   let vista1 = archivio.a;      // dove finisce la linea del tempo
   let f0 = null;                // dove comincia il periodo scelto
   let segue = true;             // finché non lo sposti, il periodo segue l'ultimo giorno
   let dati = null;
 
-  // Ciò che si muove: quando ha suonato ogni scossa, il battito, il volume, i punti toccati.
-  const vita = { t: 0, suona: false, battito: 0, eta: 9, scuoti: 0, volume: 0, bassi: 0, onda: null, quando: null, forza: null, tocchi: [] };
+  // Ciò che si muove: quando ha suonato ogni folata, il battito, il volume, i punti toccati.
+  const vita = { t: 0, suona: false, battito: 0, eta: 9, muovi: 0, volume: 0, bassi: 0, onda: null, quando: null, forza: null, tocchi: [] };
 
   const vista0 = () => Math.max(vista1 - VISTA * G, archivio.da);
   const giorniVista = () => Math.max(1, Math.round((vista1 - vista0()) / G));
@@ -66,21 +70,21 @@
     if (f0 === null || segue) f0 = vista1 - L;
     f0 = Math.max(vista0(), Math.min(vista1 - L, Etna.giorno(f0)));
     dati = Etna.finestra(archivio, f0, f0 + L);
-    vita.quando = new Float64Array(dati.scosse.length); vita.forza = new Float32Array(dati.scosse.length);
+    if (scelte.auto) scelte.colore = Etna.coloriDelFreddo(dati);
+    vita.quando = new Float64Array(dati.folate.length); vita.forza = new Float32Array(dati.folate.length);
   }
 
   /* ---------- Testi ---------- */
-  const profondita = (s) => s.prof < 0 ? 'sopra il livello del mare' : 'a ' + Etna.numero(s.prof) + ' km di profondità';
-  const quante = (n) => n === 1 ? '1 scossa' : n.toLocaleString('it-IT') + ' scosse';
+  const quante = (n) => n === 1 ? '1 passaggio di vento' : n.toLocaleString('it-IT') + ' passaggi di vento';
+  const kmh = (v) => Math.round(v) + ' km/h';
+  const meteo = (s) => Math.round(s.temp) + '°' + (s.neve > 0.1 ? ', neve' : s.pioggia > 0.5 ? ', pioggia' : '');
+  const ora = (x) => { const h = new Date(x.t).getUTCHours(); return x.ore === 12 ? 'ore ' + h + '-' + (h + 12) : x.ore === 48 ? 'due giorni' : 'tutto il giorno'; };
   const haSecondo = () => scelte.secondo !== 'nessuno' && scelte.secondo !== scelte.strumenti;
 
   function testi() {
-    const n = dati.scosse.length, [dal, al] = Etna.periodo(dati.t0, dati.t1), quando = Etna.dal(dal) + ' ' + Etna.al(al);
-    let frase;
-    if (!n) frase = "Nessuna scossa registrata sull'Etna " + quando + '. Resta il respiro di fondo.';
-    else if (dati.totale > n) frase = quando[0].toUpperCase() + quando.slice(1) + " sull'Etna sono state registrate " + dati.totale.toLocaleString('it-IT') + ' scosse: qui suonano le ' + n + ' più forti.';
-    else if (n === 1) frase = "Una scossa registrata sull'Etna " + quando + ' diventa un brano e una stampa.';
-    else frase = n + (dati.massima < 3 ? ' piccole' : '') + " scosse registrate sull'Etna " + quando + ' diventano un brano e una stampa. La più forte è di magnitudo ' + Etna.numero(dati.massima) + '.';
+    const n = dati.folate.length, [dal, al] = Etna.periodo(dati.t0, dati.t1), quando = Etna.dal(dal) + ' ' + Etna.al(al);
+    const frase = (n ? "Il vento sull'Etna " + quando + ' diventa un brano e una stampa. Al massimo ' + kmh(dati.massima) + ' di media.'
+      : 'Per questi giorni non ci sono dati. Resta il respiro di fondo.');
     $('intro').textContent = frase;
     $('stampa').setAttribute('aria-label', 'Stampa in stile ' + Etna.STILI[scelte.stile].nome + ': ' + quante(n) + ' ' + quando + '. Toccala per suonarla.');
     const v0 = vista0(), box = $('tempo');
@@ -90,17 +94,16 @@
     $('arco').textContent = dal + ' - ' + al + ' · ' + quante(dati.totale);
   }
 
-  // Chi suona una scossa: uno strumento, o due.
+  // Chi suona una folata: uno strumento, o due.
   const chiSuona = (s) => { const voci = Etna.voci(scelte, s).map((v) => VOCI[v]); return voci.length > 1 ? 'Suonano ' + voci.join(' e ') + '.' : 'Suona ' + voci[0] + '.'; };
-  const frase = (s) => Etna.data(s.t) + ': magnitudo ' + Etna.numero(s.mag) + ', ' + profondita(s) + '. ' + (s.luogo ? s.luogo + '. ' : '') +
-    (s.zitta ? 'Qui la musica tace.' : chiSuona(s));
+  const frase = (s) => Etna.data(s.t) + ', ' + ora(s) + ': vento da ' + Etna.da(s.dir) + ' a ' + kmh(s.vel) + ', ' + meteo(s) + '. ' + chiSuona(s);
 
   function elenco() {
-    $('righe').replaceChildren(...dati.scosse.map((s, i) => {
-      const riga = crea('li'), b = crea('button'), dove = crea('span', s.luogo || 'Etna');
+    $('righe').replaceChildren(...dati.folate.map((s, i) => {
+      const riga = crea('li'), b = crea('button'), dove = crea('span', 'Da ' + Etna.da(s.dir));
       b.type = 'button';
-      dove.append(crea('small', (s.prof < 0 ? 'sopra il livello del mare' : Etna.numero(s.prof) + ' km') + ' · ' + (s.zitta ? 'in silenzio' : Etna.voci(scelte, s).map(senzaArticolo).join(' e '))));
-      b.append(crea('span', Etna.data(s.t)), crea('b', Etna.numero(s.mag)), dove);
+      dove.append(crea('small', ora(s) + ' · ' + meteo(s) + ' · ' + Etna.voci(scelte, s).map(senzaArticolo).join(' e ')));
+      b.append(crea('span', Etna.data(s.t)), crea('b', String(Math.round(s.vel))), dove);
       b.addEventListener('click', () => {
         ferma();
         Etna.assaggia(dati, i, scelte);
@@ -110,8 +113,7 @@
       riga.append(b);
       return riga;
     }));
-    $('nota-elenco').textContent = !dati.scosse.length ? 'In questo periodo non ci sono scosse.'
-      : 'Tocca una riga per sentire la sua nota. Il numero grande è la magnitudo.' + (dati.totale > dati.scosse.length ? ' Sono le ' + dati.scosse.length + ' più forti su ' + dati.totale.toLocaleString('it-IT') + '.' : '');
+    $('nota-elenco').textContent = !dati.folate.length ? 'In questo periodo non ci sono dati.' : 'Tocca una riga per sentire la sua nota. Il numero grande sono i chilometri all\'ora.';
   }
 
   /* ---------- La stampa e le miniature degli stili ---------- */
@@ -160,7 +162,7 @@
   }
 
   /* ---------- Il fotogramma: quello che si muove ---------- */
-  let esecuzione = null, giro = 0, giri = 0, prossimaNota = 0, sentite = 0, tBattito = -9, tScuoti = -9, fScuoti = 0, vivoFino = 0, giroStili = 0;
+  let esecuzione = null, giro = 0, giri = 0, prossimaNota = 0, sentite = 0, tBattito = -9, tMuovi = -9, fMuovi = 0, vivoFino = 0, giroStili = 0;
 
   function anima() { if (!giro) giro = requestAnimationFrame(fotogramma); }
   // Disegna subito un fotogramma e, se qualcosa si sta muovendo, continua.
@@ -190,26 +192,26 @@
       }
     }
     if (esecuzione) {
-      const s = esecuzione.tempo(), brano = esecuzione.brano, D = brano.durata, n = dati.scosse.length;
+      const s = esecuzione.tempo(), brano = esecuzione.brano, D = brano.durata, n = dati.folate.length;
       if (esecuzione.giro !== giri) {                          // il brano è ripartito, un poco diverso: la stampa si riapre dal cratere
         giri = esecuzione.giro; prossimaNota = 0; sentite = 0; giroStili = 0;
         av.fill(0); vita.quando.fill(0); vita.forza.fill(0);
         tela.passaggio(); tela.ricomincia(); mostraGiro();
       }
-      // Le note appena passate: accendono la loro scossa, fanno battere e scuotere la stampa.
+      // Le note appena passate: accendono la loro folata, fanno battere e muovere la stampa.
       while (prossimaNota < brano.note.length && brano.note[prossimaNota].t <= s) {
         const nota = brano.note[prossimaNota++], quando = ora - (s - nota.t);
         if (nota.ruolo === 'ritmo') { if (BATTITI[nota.voce]) tBattito = quando; continue; }
-        if (nota.scossa < 0 || nota.ruolo === 'silenzio') continue;
+        if (nota.folata < 0 || nota.ruolo === 'silenzio') continue;
         if (nota.strato === 2 && nota.ruolo === 'nota') continue;   // il secondo strumento suona insieme al primo: la stampa si è già accesa
-        vita.quando[nota.scossa] = quando; vita.forza[nota.scossa] = nota.ruolo === 'nota' ? nota.forza : nota.forza * 0.8;
-        if (nota.ruolo === 'nota' && nota.forza > 0.45) { tScuoti = quando; fScuoti = nota.forza * Math.min(1, 40 / n); }   // con tante scosse la stampa si scuote meno
+        vita.quando[nota.folata] = quando; vita.forza[nota.folata] = nota.ruolo === 'nota' ? nota.forza : nota.forza * 0.8;
+        if (nota.ruolo === 'nota' && nota.forza > 0.45) { tMuovi = quando; fMuovi = nota.forza * Math.min(1, 40 / n); }   // con tante folate la stampa si muove meno
       }
-      const comparsa = n > 150 ? 0.8 : n > 60 ? 1.2 : 1.8;   // con tante scosse ognuna compare più in fretta
-      dati.scosse.forEach((e, i) => {
+      const comparsa = n > 150 ? 0.8 : n > 60 ? 1.2 : 1.8;   // con tante folate ognuna compare più in fretta
+      dati.folate.forEach((e, i) => {
         const dopo = s - e.p * D;
         if (dopo <= 0) return;
-        if (av[i] === 0) { sentite++; $('adesso').textContent = n > 40 ? Etna.data(e.t) + ': scossa ' + sentite + ' di ' + n + '.' : frase(e); }
+        if (av[i] === 0) { sentite++; $('adesso').textContent = n > 40 ? Etna.data(e.t) + ': ' + sentite + ' di ' + n + '.' : frase(e); }
         av[i] = calmo.matches ? 1 : Math.min(1, dopo / comparsa);
       });
       cursore = s / D;
@@ -230,8 +232,8 @@
     }
     vita.suona = !!esecuzione;
     vita.eta = ora - tBattito; vita.battito = esecuzione ? Math.exp(-Math.max(0, vita.eta) * 6) : 0;
-    vita.scuoti = esecuzione ? fScuoti * Math.exp(-Math.max(0, ora - tScuoti) * 5) : 0;
-    if (vita.scuoti < 0.01) vita.scuoti = 0;
+    vita.muovi = 0;   // la stampa non sobbalza
+    if (vita.muovi < 0.01) vita.muovi = 0;
     const m = Etna.misura();
     vita.volume += (m.volume - vita.volume) * 0.3; vita.bassi += (m.bassi - vita.bassi) * 0.3;
     vita.onda = esecuzione ? m.onda : null;
@@ -282,7 +284,7 @@
   // Senza "da" è il tasto: parte dall'inizio, oppure ferma. Con "da" riparte da quel punto del brano.
   function ascolta(da) {
     if (esecuzione && da === undefined) { ferma('Fermato.'); return; }
-    const n = dati.scosse.length, daCapo = !da;
+    const n = dati.folate.length, daCapo = !da;
     try { esecuzione = Etna.suona(dati, scelte, da || 0, da === undefined ? 0 : giri); giri = esecuzione.giro; }
     catch (e) { esecuzione = null; $('adesso').textContent = 'Qui il suono non parte. Prova ad aprire la pagina in un altro browser.'; $('ascolta').textContent = 'Ascolta'; document.body.classList.remove('suona'); return; }
     prossimaNota = 0;
@@ -309,7 +311,7 @@
 
   /* ---------- Suonare la stampa con le dita ---------- */
   let dito = null, inAttesa = null;
-  // Accende sulla stampa il segno di una scossa (e ne fa partire i cerchi).
+  // Accende sulla stampa il segno di una folata (e ne fa partire i cerchi).
   function accendi(i, s) {
     const ora = secondi();
     vita.quando[i] = ora; vita.forza[i] = s.zitta ? 0.5 : Math.max(0.4, s.forza);
@@ -326,16 +328,16 @@
   const suonano = () => esecuzione && esecuzione.strumenti && esecuzione.strumenti !== scelte.strumenti ? Object.assign({}, scelte, { strumenti: esecuzione.strumenti }) : scelte;
   function tocco(e, primo) {
     const p = tela.punto(e.clientX, e.clientY), i = tela.vicina(p.x, p.y, p.raggio), ora = secondi();
-    if (i >= 0) {                           // sopra una scossa: suona la sua nota e dice che cos'è
-      if (i === dito.scossa) return;
-      const s = dati.scosse[i];
-      dito.scossa = i; dito.grado = null;
-      if (!s.zitta) suona(Etna.noteScossa(suonano(), s));
+    if (i >= 0) {                           // sopra una folata: suona la sua nota e dice che cos'è
+      if (i === dito.folata) return;
+      const s = dati.folate[i];
+      dito.folata = i; dito.grado = null;
+      if (!s.zitta) suona(Etna.noteFolata(suonano(), s));
       if (!esecuzione) $('adesso').textContent = frase(s);
       accendi(i, s);
       return;
     }
-    dito.scossa = -1;
+    dito.folata = -1;
     const note = Etna.noteLibere(suonano(), p.u, p.lato, 0.75);
     if (!primo && (note[0].grado === dito.grado || ora - dito.quando < 0.07)) return;   // una nota nuova solo quando cambia
     dito.grado = note[0].grado; dito.quando = ora;
@@ -345,7 +347,7 @@
   }
   $('stampa').addEventListener('pointerdown', (e) => {
     if (e.button) return;
-    dito = { id: e.pointerId, scossa: -1, grado: null, quando: 0 };
+    dito = { id: e.pointerId, folata: -1, grado: null, quando: 0 };
     try { $('stampa').setPointerCapture(e.pointerId); } catch (err) { /* non serve su tutti i browser */ }
     tocco(e, true);
   });
@@ -456,7 +458,7 @@
     $('nota-strumenti').textContent = Etna.STRUMENTI[scelte.strumenti].nota;
     $('nota-ritmo').textContent = Etna.RITMI[scelte.ritmo].nota;
     $('nota-ripeti').hidden = !scelte.ripeti;
-    $('nota-ripeti').textContent = 'Il brano riparte senza pausa, sul tempo, e a ogni giro cambia poco: echi, ritorni, ritmo leggero e respiro di fondo. Ogni tanto, a caso, cambia anche il primo strumento. Le note delle scosse restano quelle vere.';
+    $('nota-ripeti').textContent = 'Il brano riparte senza pausa, sul tempo, e a ogni giro cambia poco: echi, ritorni, ritmo leggero e respiro di fondo. Ogni tanto, a caso, cambia anche il primo strumento. Le note del vento restano quelle dei dati.';
     mostraGiro();
     $('nota-stile').textContent = Etna.STILI[scelte.stile].nota + ' Variazione ' + scelte.seme + '.';
     if (!incorniciata) $('nota-scarica').textContent = notaFormato();
@@ -474,7 +476,7 @@
   }
 
   // I tre ruoli del colore, nell'ordine in cui stanno in scelte.colore.
-  const RUOLI = [['fondi', 'Fondo'], ['disegni', 'Disegno'], ['scosse-colore', 'Scosse']];
+  const RUOLI = [['fondi', 'Fondo'], ['disegni', 'Disegno'], ['folate-colore', 'Vento']];
   const TINTE = Etna.SFUMATURA;    // in ordine cromatico, come sul cursore
   const unoDi = (elenco) => elenco[Math.floor(Math.random() * elenco.length)];
   // Un colore che sulla carta scelta si vede.
@@ -496,11 +498,13 @@
   // Mentre il cursore scorre si ridisegna solo la stampa grande; miniature e scritte quando lo lasci.
   let coloreInCoda = 0;
   function sfumaColore(k, v) {
+    scelte.auto = false;
     const tre = scelte.colore.split('-');
     tre[k] = Etna.sfuma(v / 1000); scelte.colore = tre.join('-');
     if (!coloreInCoda) coloreInCoda = requestAnimationFrame(() => { coloreInCoda = 0; disegna(); });
   }
   function cambiaColore(k, n) {
+    scelte.auto = false;
     const tre = scelte.colore.split('-');
     if (tre[k] === n) return;
     tre[k] = n;
@@ -515,14 +519,14 @@
     scelte.secondo = Math.random() < 0.5 ? 'nessuno' : aCaso(Object.keys(Etna.STRUMENTI), scelte.strumenti);   // una volta su due, uno strumento solo
     scelte.ritmo = aCaso(Object.keys(Etna.RITMI).filter((r) => r !== 'nessuno'), scelte.ritmo);
     scelte.stile = aCaso(Object.keys(Etna.STILI), scelte.stile);
-    scelte.colore = coloriACaso();
+    scelte.colore = coloriACaso(); scelte.auto = false;
     scelte.seme = 1 + Math.floor(Math.random() * 99);
     cambiaStampa(true); cambiaMusica();
     if (!esecuzione) $('adesso').textContent = Etna.STRUMENTI[scelte.strumenti].nome + (haSecondo() ? ' con ' + Etna.STRUMENTI[scelte.secondo].nome : '') +
       ', ritmo ' + Etna.RITMI[scelte.ritmo].nome.toLowerCase() + ', stile ' + Etna.STILI[scelte.stile].nome + '.';
   }
 
-  /* ---------- Chiedere all'INGV i giorni che mancano ---------- */
+  /* ---------- Chiedere il vento degli ultimi giorni ---------- */
   function stato(testo) { $('stato-dati').textContent = testo; }
   const fino = () => Etna.al(Etna.data(archivio.a - 1, true));
   const prendi = (indirizzo) => {
@@ -530,48 +534,21 @@
     return fetch(indirizzo, { signal: stop.signal }).finally(() => clearTimeout(orologio));
   };
 
-  // Il browser tiene da parte l'ultimo mese che ha visto: serve quando l'INGV non risponde.
-  function salvaArchivio() {
-    try {
-      const da = Math.max(archivio.da, archivio.a - VISTA * G);
-      localStorage.setItem(CHIAVE + 'archivio', JSON.stringify({ quando: Date.now(), da, a: archivio.a,
-        scosse: archivio.scosse.filter((s) => s.t >= da).map((s) => [s.t, s.lon, s.prof, s.mag, s.luogo]) }));
-    } catch (e) { /* si richiederà alla prossima visita */ }
-  }
-  // Se il browser ha giorni più recenti di quelli inclusi nel sito, si aggiungono a quelli.
-  function ritrovaArchivio() {
-    try {
-      const c = JSON.parse(localStorage.getItem(CHIAVE + 'archivio'));
-      if (!c || !Array.isArray(c.scosse) || !Number.isFinite(c.da) || !Number.isFinite(c.a) || c.a <= c.da) return;
-      if (c.a <= archivio.a || c.a > Etna.giorno(Date.now()) + G) return;
-      const scosse = c.scosse.map((r) => ({ t: r[0], lon: r[1], prof: r[2], mag: r[3], luogo: String(r[4] || '') }))
-        .filter((s) => [s.t, s.lon, s.prof, s.mag].every(Number.isFinite));
-      if (!Etna.unisci(archivio, scosse, c.da, c.a)) {   // c'è un buco in mezzo: valgono i giorni più recenti
-        archivio = Etna.nuovoArchivio();
-        Etna.unisci(archivio, scosse, c.da, c.a);
-      }
-    } catch (e) { /* restano le scosse incluse nel sito */ }
-  }
-
-  // All'apertura: i giorni che mancano fino a ieri. Gli ultimi tre già noti si richiedono, perché l'INGV rivede le scosse recenti.
   async function aggiorna() {
-    const oggi = Etna.giorno(Date.now()), prima = archivio;
-    ritrovaArchivio();
-    let riuscito = true;
-    if (oggi > archivio.a) {
-      stato('Chiedo a INGV gli ultimi giorni…');
-      const da = Math.max(oggi - VISTA * G, archivio.a - 3 * G);
-      try {
-        const scosse = await Etna.scarica(prendi, BASI, da, oggi);
-        if (da > archivio.a) archivio = Etna.nuovoArchivio();   // i giorni noti sono troppo vecchi: si riparte dagli ultimi tre mesi
-        Etna.unisci(archivio, scosse, da, oggi);
-        salvaArchivio();
-      } catch (e) { riuscito = false; }
+    const oggi = Etna.giorno(Date.now());
+    stato('Chiedo il vento degli ultimi giorni…');
+    try {
+      const blocchi = await Etna.scarica(prendi, BASI, oggi - VISTA * G, oggi);
+      const nuovo = Etna.nuovoArchivio();
+      Etna.unisci(nuovo, blocchi, oggi - VISTA * G, oggi);
+      archivio = nuovo; $('avviso-vento').hidden = true;
+      try { localStorage.setItem(CHIAVE + 'vento', JSON.stringify(blocchi)); } catch (e) { /* si richiederà */ }
+      stato('Vento da Open-Meteo fino ' + fino() + '.');
+    } catch (e) {
+      const testo = archivio.folate.length ? 'Il vento nuovo adesso non arriva: senti l\'ultimo ricevuto.' : 'Il vento adesso non arriva. Riprova più tardi.';
+      stato(testo); $('avviso-vento').textContent = testo; $('avviso-vento').hidden = false;
+      return;
     }
-    stato(riuscito ? 'Dati INGV fino ' + fino() + '.'
-      : incorniciata ? 'Qui dentro la pagina non può chiedere i giorni nuovi a INGV: trovi le scosse fino ' + fino() + '.'
-      : 'INGV adesso non risponde: qui trovi le scosse fino ' + fino() + '.');
-    if (archivio === prima && archivio.a === vista1) return;
     vista1 = archivio.a;
     if (esecuzione) sospeso = true; else tutto();
   }

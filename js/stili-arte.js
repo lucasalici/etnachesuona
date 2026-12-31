@@ -1,16 +1,16 @@
 /* L'Etna che suona · stili dell'arte
    Cinque stili presi dall'arte astratta del Novecento: astrattismo lirico,
-   espressionismo astratto, suprematismo, costruttivismo, campi di colore.
+   espressionismo astratto, suprematismo, costruttivismo.
    Non copiano nessun quadro. Di ogni movimento usano il vocabolario (macchie e linee libere, colore lanciato,
    linee dritte e piani di colore, barre in diagonale, travi e dischi, rettangoli sfumati) e lo fanno guidare dai dati.
-   Le regole restano quelle di tutta la stampa: il giorno da sinistra a destra, la profondità dall'alto in basso,
-   la magnitudo nella grandezza del segno, il colore più acceso da magnitudo 2 in su. */
+   Le regole restano quelle di tutta la stampa: il giorno da sinistra a destra, la altezza dall'alto in basso,
+   la forza nella grandezza del segno, il colore più acceso da forza 2 in su. */
 (function (root) {
   'use strict';
   const Etna = root.Etna;
   const { GIRO, NERO, tinta, mescola, stringi, esce, rimbalza, nodo, accesa, anello, battuta, pennellate, rilievo, percorsoRoccia } = Etna.attrezzi;
 
-  // Dove cade una scossa: il giorno da sinistra a destra, la profondità dall'alto in basso.
+  // Dove cade una folata: il giorno da sinistra a destra, la altezza dall'alto in basso.
   // "su" e "giu" sono i margini lasciati sopra e sotto.
   const posto = (sc, s, su, giu) => [sc.x(0.03 + s.p * 0.94), sc.zona.y0 + su + s.u * (sc.zona.y1 - sc.zona.y0 - su - giu)];
   const colore = (sc, e, alfa) => tinta(e.accesa ? sc.col.luce : sc.col.accento, alfa);
@@ -89,7 +89,7 @@
     /* ---------- Astrattismo lirico ---------- */
     lirico: {
       nome: 'Astrattismo lirico',
-      nota: "Macchie d'acquerello e una linea sola, che passa da una scossa all'altra in ordine di tempo come una melodia. Più la scossa è forte, più la macchia è larga.",
+      nota: "Macchie d'acquerello e una linea sola, che passa da un soffio all'altra in ordine di tempo come una melodia. Più il vento è forte, più la macchia è larga.",
       modello(sc) {
         const z = sc.zona, r = sc.caso(51), alto = z.y1 - z.y0;
         // Le velature: grandi macchie leggere sotto tutto il resto.
@@ -101,7 +101,7 @@
           velature.push({ x, y, punti: contorno(r, R, 9, 0.28),
             ruolo: ['accento', 'sole', 'accento', 'segno', 'sole', 'accento'][k], alfa: [0.11, 0.16, 0.08, 0.06, 0.1, 0.09][k] });
         }
-        const ev = sc.dati.scosse.map((s, i) => {
+        const ev = sc.dati.folate.map((s, i) => {
           const q = sc.caso(500 + i), [ex, ey] = posto(sc, s, 70, 80), R = (26 + 82 * s.forza) * (0.36 + 0.64 * sc.fitta);
           const forme = [1, 0.7, 0.4].map((k, j) => contorno(q, R * k, 9, 0.2 + j * 0.04)), gocce = [];
           for (let n = Math.round((2 + 4 * s.forza) * sc.fitta); n > 0; n--) {
@@ -110,7 +110,7 @@
           }
           return { ex, ey, R, forme, gocce, forza: s.forza, zitta: s.zitta, accesa: accesa(s), tratto: null, coda: null, largo: 0 };
         });
-        // La melodia: una linea che tocca le scosse in ordine di tempo. Se sono tante, solo le più forti.
+        // La melodia: una linea che tocca le folate in ordine di tempo. Se sono tante, solo le più forti.
         let voci = ev.map((e, i) => i).filter((i) => !ev[i].zitta);
         if (voci.length > 26) {
           const soglia = voci.map((i) => ev[i].forza).sort((a, b) => b - a)[25];
@@ -147,7 +147,7 @@
           g.beginPath(); g.moveTo(x, sc.sup(x)); g.lineTo(x + passo, sc.sup(x + passo)); g.stroke();
         }
       },
-      scossa(g, sc, m, i, a) {
+      folata(g, sc, m, i, a) {
         const e = m.ev[i], c = sc.col;
         if (e.zitta) { anello(g, sc, e.ex, e.ey, 14 * rimbalza(a * 3)); return; }
         // La linea arriva da dove era rimasta.
@@ -190,13 +190,13 @@
     /* ---------- Espressionismo astratto ---------- */
     espressionismo: {
       nome: 'Espressionismo astratto',
-      nota: 'Colore lanciato sulla tela: ogni scossa è uno schizzo con le sue gocce e le sue colature. Le gocce volano verso il fianco del vulcano dove è nata la scossa.',
-      scuote: 2,
+      nota: 'Colore lanciato sulla tela: ogni passaggio di vento è uno schizzo con le sue gocce e le sue colature. Le gocce volano verso il fianco del vulcano da cui soffia il vento.',
+      muove: 2,
       modello(sc) {
         const z = sc.zona, fondoTela = sc.formato.piede ? sc.piede - 14 : z.y1 + 90;
-        const ev = sc.dati.scosse.map((s, i) => {
+        const ev = sc.dati.folate.map((s, i) => {
           const q = sc.caso(700 + i), [ex, ey] = posto(sc, s, 70, 90), R = (17 + 58 * s.forza) * (0.36 + 0.64 * sc.fitta);
-          // Lo schizzo: punte lunghe e rientranze, più lunghe se la scossa è forte.
+          // Lo schizzo: punte lunghe e rientranze, più lunghe se la folata è forte.
           const stella = (raggio, lunghe) => {
             const n = 14 + 2 * Math.floor(q() * 4), punti = [], fase = q() * GIRO;
             for (let k = 0; k < n; k++) {
@@ -206,7 +206,7 @@
             return punti;
           };
           const sopra = stella(R, 1.3 * (0.4 + s.forza)), sotto = stella(R * 1.22, 1.8 * (0.4 + s.forza)), dx = (q() - 0.5) * R * 0.5, dy = (q() - 0.5) * R * 0.5;
-          // Le gocce volano verso il fianco della scossa: a ovest verso sinistra, a est verso destra.
+          // Le gocce volano verso il fianco della folata: a ovest verso sinistra, a est verso destra.
           const dir = (s.lato < 0 ? Math.PI : 0) + (q() - 0.5) * 1.5 + (s.lato < 0 ? 0.35 : -0.35), gocce = [];
           for (let n = Math.round((5 + 20 * s.forza) * Math.pow(sc.fitta, 0.7)); n > 0; n--) {
             const a = dir + (q() - 0.5) * (q() < 0.2 ? 5 : 1.5), d = R * (1.25 + Math.pow(q(), 1.6) * 5.5 * (0.45 + s.forza));
@@ -248,7 +248,7 @@
         }
         rilievo(g, sc, sc.scuro ? 0.13 : 0.1);
       },
-      scossa(g, sc, m, i, a) {
+      folata(g, sc, m, i, a) {
         const e = m.ev[i], c = sc.col;
         if (e.zitta) { anello(g, sc, e.ex, e.ey, 14 * rimbalza(a * 3)); return; }
         const k = esce(a * 2.4), tono = colore(sc, e), scuro = tinta(c.segno);
@@ -261,7 +261,7 @@
           g.stroke();
         }
         macchia(g, e.ex + e.dx, e.ey + e.dy, e.sotto, k); g.fillStyle = scuro; g.fill();
-        // Le colature scendono mentre la scossa compare.
+        // Le colature scendono mentre la folata compare.
         for (const [lato, lungo, w] of e.colature) {
           const giu = lungo * stringi(a * 1.05);
           g.strokeStyle = tono; g.lineWidth = w;
@@ -299,7 +299,7 @@
     /* ---------- Suprematismo ---------- */
     suprematismo: {
       nome: 'Suprematismo',
-      nota: 'Barre e piani che galleggiano in diagonale sulla carta. Ogni scossa è una barra: più è forte, più è lunga; più è profonda, più è spessa.',
+      nota: 'Barre e piani che galleggiano in diagonale sulla carta. Ogni soffio è una barra: più è forte, più è lunga; più è calmo, più è spessa.',
       modello(sc) {
         const z = sc.zona, r = sc.caso(31), alto = z.y1 - z.y0, verso = r() < 0.5 ? -1 : 1;
         const ang = verso * (0.42 + r() * 0.3);        // la diagonale su cui si allinea quasi tutto
@@ -313,7 +313,7 @@
         const fili = [];
         for (let k = 0; k < 3; k++) fili.push({ x: 150 + r() * 700, y: z.y0 + alto * (0.1 + r() * 0.85), lungo: 260 + r() * 420, spesso: 3 + r() * 5, ang: ang + (k === 2 ? Math.PI / 2 : 0) + (r() - 0.5) * 0.08 });
         const spessore = [0.12, 0.3, 0.6];             // in superficie una barra sottile, in fondo un blocco
-        const ev = sc.dati.scosse.map((s, i) => {
+        const ev = sc.dati.folate.map((s, i) => {
           const q = sc.caso(300 + i), [ex, ey] = posto(sc, s, alto * 0.2, 44), lungo = (42 + 170 * s.forza) * (0.36 + 0.64 * sc.fitta);
           const gira2 = ang + s.lato * 0.45 + (q() - 0.5) * 0.22 + (q() < 0.13 ? Math.PI / 2 : 0);
           return { ex, ey, lungo, spesso: Math.max(5, lungo * spessore[s.banda] * (0.8 + q() * 0.4)), ang: gira2, compagna: s.forza > 0.55 && sc.fitta > 0.4 ? (q() < 0.5 ? -1 : 1) : 0,
@@ -331,14 +331,14 @@
       },
       figura(g, sc, e, k, via, gira) {
         const ca = Math.cos(e.ang), sa = Math.sin(e.ang), x = e.ex - ca * via, y = e.ey - sa * via;
-        if (e.compagna) {                              // una barra sottile che la accompagna, per le scosse più forti
+        if (e.compagna) {                              // una barra sottile che la accompagna, per le folate più forti
           const d = e.compagna * (e.spesso / 2 + 9 + e.lungo * 0.05);
           g.fillStyle = tinta(sc.col.segno); barra(g, x - sa * d + ca * e.lungo * 0.12, y + ca * d + sa * e.lungo * 0.12, e.lungo * 0.62 * k, Math.max(3, e.spesso * 0.16), e.ang + gira); g.fill();
         }
         g.fillStyle = colore(sc, e); barra(g, x, y, e.lungo * k, e.spesso * (0.4 + 0.6 * k), e.ang + gira); g.fill();
       },
       // La barra arriva scivolando lungo la sua diagonale.
-      scossa(g, sc, m, i, a) {
+      folata(g, sc, m, i, a) {
         const e = m.ev[i];
         if (e.zitta) { anello(g, sc, e.ex, e.ey, 14 * rimbalza(a * 3)); return; }
         const q = esce(a);
@@ -361,7 +361,7 @@
     /* ---------- Costruttivismo ---------- */
     costruttivismo: {
       nome: 'Costruttivismo',
-      nota: "Travi, dischi e tiranti. Da ogni scossa parte un tirante verso il cratere. Intorno al disco c'è un anello se la scossa è a media profondità, due se è profonda.",
+      nota: "Travi, dischi e tiranti. Da ogni soffio parte un tirante verso il cratere. Intorno al disco c'è un anello se il vento è medio, due se è calmo.",
       modello(sc) {
         const z = sc.zona, r = sc.caso(41), alto = z.y1 - z.y0, verso = r() < 0.5 ? -1 : 1;
         const apice = [sc.xc, z.y0 + alto * 0.13];
@@ -374,10 +374,10 @@
         const arco = { r: disco.r + 28, da: r() * GIRO, lungo: Math.PI * (0.85 + r() * 0.5), w: 15 };
         const inclina = -verso * (0.5 + r() * 0.25), asse = [disco.x - Math.cos(inclina) * 620, disco.y - Math.sin(inclina) * 620, disco.x + Math.cos(inclina) * 260, disco.y + Math.sin(inclina) * 260];
         const quadri = [0, 1, 2].map((k) => [verso > 0 ? z.x0 + 6 + k * 46 : z.x1 - 34 - k * 46, z.y1 - 46 - k * 46, 28]);
-        // Con tante scosse i tiranti sono solo delle più forti.
-        const vive = sc.dati.scosse.map((s, i) => i).filter((i) => !sc.dati.scosse[i].zitta);
-        const conTirante = new Set(vive.length > 36 ? vive.sort((a, b) => sc.dati.scosse[b].forza - sc.dati.scosse[a].forza || a - b).slice(0, 30) : vive);
-        const ev = sc.dati.scosse.map((s, i) => {
+        // Con tante folate i tiranti sono solo delle più forti.
+        const vive = sc.dati.folate.map((s, i) => i).filter((i) => !sc.dati.folate[i].zitta);
+        const conTirante = new Set(vive.length > 36 ? vive.sort((a, b) => sc.dati.folate[b].forza - sc.dati.folate[a].forza || a - b).slice(0, 30) : vive);
+        const ev = sc.dati.folate.map((s, i) => {
           const [ex, ey] = posto(sc, s, alto * 0.25, 60);
           return { ex, ey, r: (9 + 31 * s.forza) * (0.38 + 0.62 * sc.fitta), anelli: s.banda, w: (2 + 5.5 * s.forza) * (0.45 + 0.55 * sc.fitta),
             tirante: conTirante.has(i), forza: s.forza, zitta: s.zitta, accesa: accesa(s) };
@@ -399,8 +399,8 @@
         g.fillStyle = tinta(c.accento);
         for (const [x, y, lato] of m.quadri) g.fillRect(x, y, lato, lato);
       },
-      // Il tirante scende dal cratere fino alla scossa.
-      scossa(g, sc, m, i, a) {
+      // Il tirante scende dal cratere fino alla folata.
+      folata(g, sc, m, i, a) {
         const e = m.ev[i];
         if (e.zitta || !e.tirante) return;
         const q = esce(a * 1.6);
@@ -445,96 +445,57 @@
       }
     },
 
-    /* ---------- Campi di colore ---------- */
-    campi: {
-      nome: 'Campi di colore',
-      scuote: 0.35,
-      nota: 'Rettangoli dai bordi sfumati, sospesi sul colore della montagna. Ogni scossa è un campo: più è forte, più è grande. Le più forti ne hanno un secondo sopra. Sulla sua nota il campo respira.',
+    /* ---------- Folate ---------- */
+    folate: {
+      nome: 'Folate',
+      muove: 0.35,
+      nota: "Ogni folata è un passaggio di vento: va nella direzione in cui soffiava, è più lunga se era forte e sta più in alto se correva di più.",
       modello(sc) {
-        const z = sc.zona, r = sc.caso(61), alto = z.y1 - z.y0, verso = r() < 0.5 ? -1 : 1;
-        const sole = { x: sc.xc + verso * (170 + r() * 100), y: z.y0 + alto * (0.07 + r() * 0.08), r: 66 + r() * 34 };
-        const ombra = { y0: z.y1 - 70 - r() * 40, y1: z.y1 + 10 };
-        const ev = sc.dati.scosse.map((s, i) => {
-          const q = sc.caso(600 + i), [ex, ey] = posto(sc, s, 60, 70), scala = 0.36 + 0.64 * sc.fitta;
-          const w = (70 + 250 * s.forza) * scala, h = w * (0.62 + q() * 0.2);
-          // I veli: strati sempre più piccoli e più pieni, ognuno un po' fuori squadra, per un bordo che non si vede dove finisce.
-          const veli = [];
-          for (let k = 0; k < VELI; k++) veli.push([(q() - 0.5) * 7, (q() - 0.5) * 7, (q() - 0.5) * 8, (q() - 0.5) * 8]);
-          return { ex, ey, w, h, veli, forza: s.forza, zitta: s.zitta, accesa: accesa(s),
-            sopra: s.forza > 0.55 && sc.fitta > 0.4 };
+        const z = sc.zona, alto = z.y1 - z.y0;
+        const sole = { x: sc.xc + 210, y: z.y0 + alto * 0.1, r: 70 };
+        const ev = sc.dati.folate.map((s, i) => {
+          const q = sc.caso(600 + i), a = (s.dir || 0) * Math.PI / 180;
+          const ex = sc.x(0.03 + s.p * 0.94), ey = z.y0 + 50 + stringi((s.u - 0.55) / 0.3, 0, 1) * (alto - 130) + (q() - 0.5) * 30;
+          const L = (70 + 260 * s.forza) * (0.5 + 0.5 * sc.fitta);
+          return { ex, ey, dx: -Math.sin(a), dy: Math.cos(a), L, onda: (q() - 0.5) * L * 0.45, forza: s.forza, accesa: accesa(s),
+            fili: sc.fitta > 0.5 ? 4 : sc.fitta > 0.3 ? 3 : 2 };
         });
-        return { ev, sole, ombra, verso };
+        return { ev, sole };
       },
-      // Un campo: dodici veli leggeri sovrapposti, dal più largo e tenue al più piccolo e pieno.
-      campo(g, x, y, w, h, tono, alfa, veli, respiro) {
-        const n = veli.length, sfuma = Math.min(w, h) * 0.3;
-        g.fillStyle = tinta(tono, 1);
-        for (let k = 0; k < n; k++) {
-          const t = k / (n - 1), dentro = sfuma * t, v = veli[k];
-          const ww = w * respiro - dentro * 2 + v[2], hh = h * respiro - dentro * 2 + v[3];
-          if (ww < 2 || hh < 2) continue;
-          g.globalAlpha = alfa * (0.13 + 0.03 * t);
-          const rx = x - ww / 2 + v[0], ry = y - hh / 2 + v[1], ra = Math.min(10 + sfuma * 0.3, ww / 2, hh / 2);
+      // Una folata: pochi fili curvi e paralleli, disegnati fino al punto "fin".
+      filo(g, e, tono, alfa, fin, grosso) {
+        const nx = -e.dy, ny = e.dx;
+        g.lineCap = 'round'; g.strokeStyle = tinta(tono, alfa);
+        for (let f = 0; f < e.fili; f++) {
+          const lato = (f - (e.fili - 1) / 2) * (6 + 8 * e.forza), corta = 1 - Math.abs(f - (e.fili - 1) / 2) * 0.16;
+          g.lineWidth = (1.6 + 4 * e.forza) * grosso * corta;
           g.beginPath();
-          g.moveTo(rx + ra, ry); g.arcTo(rx + ww, ry, rx + ww, ry + hh, ra); g.arcTo(rx + ww, ry + hh, rx, ry + hh, ra);
-          g.arcTo(rx, ry + hh, rx, ry, ra); g.arcTo(rx, ry, rx + ww, ry, ra); g.closePath();
-          g.fill();
+          for (let k = 0; k <= 22 * fin; k++) {
+            const t = k / 22, lungo = (t - 0.5) * e.L * corta, via = lato + Math.sin(t * Math.PI * 1.6) * e.onda * 0.5;
+            const x = e.ex + e.dx * lungo + nx * via, y = e.ey + e.dy * lungo + ny * via;
+            if (k) g.lineTo(x, y); else g.moveTo(x, y);
+          }
+          g.stroke();
         }
-        g.globalAlpha = 1;
       },
-      disco(g, sole, tono, alfa, k) {
-        const R = sole.r * k, d = g.createRadialGradient(sole.x, sole.y, 0, sole.x, sole.y, R * 1.35);
-        d.addColorStop(0, tinta(tono, alfa)); d.addColorStop(0.62, tinta(tono, alfa * 0.92)); d.addColorStop(1, tinta(tono, 0));
-        g.fillStyle = d; g.beginPath(); g.arc(sole.x, sole.y, R * 1.35, 0, GIRO); g.fill();
-      },
-      fondo(g, sc, m) {
-        const c = sc.col, z = sc.zona;
+      fondo(g, sc) {
+        const c = sc.col;
         g.fillStyle = tinta(c.fondo); g.fillRect(0, 0, 1000, sc.A);
-        this.disco(g, m.sole, c.sole, 0.95, 1);
-        // La montagna è un campo: il suo bordo in alto segue il profilo, sfumato.
-        const passi = 9;
-        g.fillStyle = tinta(c.segno, 0.2);
-        for (let k = 0; k < passi; k++) {
-          g.save(); g.translate(0, (k / (passi - 1) - 0.5) * 44);
-          percorsoRoccia(g, sc, false); g.fill();
-          g.restore();
-        }
-        // Una fascia più scura in fondo, come il secondo campo dei quadri a due colori.
-        const scura = mescola(c.segno, c.fondo, 0.55);
-        this.campo(g, 500, (m.ombra.y0 + m.ombra.y1) / 2, 1080, m.ombra.y1 - m.ombra.y0, scura, 0.95, Array.from({ length: VELI }, () => [0, 0, 0, 0]), 1);
-        // Il camino: un taglio verticale e sottile dalla cima alla base.
-        g.fillStyle = tinta(c.fondo, 0.9); g.fillRect(sc.xc - 3, sc.sup(sc.xc) - 6, 6, z.y1 - sc.sup(sc.xc) + 6);
+        const sole = { x: sc.xc + 210, y: sc.zona.y0 + (sc.zona.y1 - sc.zona.y0) * 0.1 };
+        g.fillStyle = tinta(c.sole); g.beginPath(); g.arc(sole.x, sole.y, 70, 0, GIRO); g.fill();
+        g.fillStyle = tinta(c.segno, 0.22); percorsoRoccia(g, sc, false); g.fill();
       },
-      figura(g, sc, e, k, respiro, luce) {
-        const tono = luce ? sc.col.luce : (e.accesa ? sc.col.luce : sc.col.accento);
-        if (e.sopra) {
-          const sec = mescola(tono, sc.col.segno, 0.55);
-          this.campo(g, e.ex, e.ey - e.h * 0.5 - e.h * 0.3 - 10, e.w * 0.78, e.h * 0.5, sec, 0.85 * k, e.veli, respiro);
-        }
-        this.campo(g, e.ex, e.ey, e.w, e.h, tono, 0.95 * k, e.veli, respiro);
-      },
-      // Il campo si accende piano, come un velo che si posa.
-      scossa(g, sc, m, i, a) {
+      folata(g, sc, m, i, a) {
         const e = m.ev[i];
-        if (e.zitta) return;                           // il suo cerchio vuoto lo disegna "cima"
-        const q = esce(a * 1.3);
-        this.figura(g, sc, e, q, 0.9 + 0.1 * q, false);
-      },
-      // I cerchi vuoti delle scosse che non suonano stanno sopra tutti i campi.
-      cima(g, sc, m, av) {
-        m.ev.forEach((e, i) => {
-          const a = av ? av[i] : 1;
-          if (a > 0 && e.zitta) anello(g, sc, e.ex, e.ey, 14 * rimbalza(a * 3));
-        });
+        this.filo(g, e, e.accesa ? sc.col.luce : sc.col.accento, 0.85, esce(a * 1.2), 1);
       },
       vita(g, sc, m, av, v) {
-        if (v.suona) this.disco(g, m.sole, sc.col.sole, 0.35 * (0.4 * v.battito + v.volume), 1.04 + 0.06 * v.battito);
-        m.ev.forEach((e, i) => {                       // sulla sua nota il campo respira: si allarga un poco e si schiarisce
-          if (e.zitta || !(v.forza[i] > 0) || (av && av[i] < 1)) return;
+        m.ev.forEach((e, i) => {
+          if (!(v.forza[i] > 0) || (av && av[i] < 1)) return;
           const eta = v.t - v.quando[i];
-          if (eta < 0 || eta > 2.2) return;
-          const p = v.forza[i] * Math.exp(-eta * 1.8);
-          if (p > 0.02) this.figura(g, sc, e, 0.55 * Math.min(1, p * 1.6), 1 + 0.07 * p * (1 + Math.cos(eta * 4)), true);
+          if (eta < 0 || eta > 1.8) return;
+          const p = v.forza[i] * Math.exp(-eta * 2);
+          if (p > 0.02) this.filo(g, e, sc.col.luce, Math.min(1, p * 1.5), 1, 1.5);
         });
       }
     }

@@ -59,7 +59,7 @@
   // "ingresso" è per gli strumenti: passa dalla stanza e da due echi a tempo, uno a sinistra ogni tre sedicesimi
   // e uno a destra ogni battito, che si rimandano il suono l'un l'altro.
   // "asciutto" è per casse, bassi e piatti: restano nitidi, con un po' di stanza perché suonino lontani.
-  // Ognuno ha il suo limitatore, così la cassa non abbassa le note delle scosse. In fondo un filtro toglie
+  // Ognuno ha il suo limitatore, così la cassa non abbassa le note delle folate. In fondo un filtro toglie
   // un po' di acuti e un muro evita la distorsione. Un "occhio" misura il suono per le animazioni.
   Etna.creaBanco = function (ctx) {
     const ingresso = ctx.createGain(), asciutto = ctx.createGain(), riverbero = ctx.createConvolver(), umido = ctx.createGain(), ritorni = ctx.createGain(),
@@ -155,7 +155,7 @@
     [3, 1.33, 0.15], [0.563, 0.67, 0.9], [0.923, 1.8, 0.55], [3.76, 1, 0.1], [4.07, 1.33, 0.075]];
 
   const VOCI = {
-    /* ----- gli strumenti delle scosse ----- */
+    /* ----- gli strumenti delle folate ----- */
     campana(ctx, dove, t, n) {
       const lunga = (3.4 + n.forza * 4.2) * (n.breve ? 0.55 : 1), parziali = n.breve || Etna.LEGGERO ? 6 : CAMPANA.length;
       for (let i = 0; i < parziali; i++) {
@@ -347,7 +347,7 @@
     chiuso(ctx, dove, t, n) { soffio(ctx, dove, t, 'bandpass', 6500, 1.1, n.forza * 0.2, 0.004, 0.06, 0.7); },
     aperto(ctx, dove, t, n) { soffio(ctx, dove, t, 'bandpass', 5500, 0.9, n.forza * 0.14, 0.02, 0.32, 1.1); },
     sonaglio(ctx, dove, t, n) { soffio(ctx, dove, t, 'bandpass', 4600, 1.5, n.forza * 0.13, 0.018, 0.07, 0.5); },
-    // Sulle scosse più forti: un soffio lungo che sale piano e si spegne.
+    // Sulle folate più forti: un soffio lungo che sale piano e si spegne.
     piattone(ctx, dove, t, n) { soffio(ctx, dove, t, 'bandpass', 3800, 0.5, n.forza * 0.11, 0.35, 2.2, 0.15); },
 
     bordo(ctx, dove, t, n) {
@@ -556,9 +556,9 @@
     return banco ? banco.misura() : { volume: 0, bassi: 0, onda: null };
   };
 
-  // Fa sentire una scossa sola, con i suoi echi.
+  // Fa sentire una folata sola, con i suoi echi.
   Etna.assaggia = function (dati, indice, opz) {
-    const note = Etna.componi(dati, opz).note.filter((n) => n.scossa === indice && (n.ruolo === 'nota' || n.ruolo === 'eco'));
+    const note = Etna.componi(dati, opz).note.filter((n) => n.folata === indice && (n.ruolo === 'nota' || n.ruolo === 'eco'));
     if (!note.length) return false;
     const ctx = Etna.contesto(), banco = bancoLibero();
     for (const n of note) Etna.suonaNota(ctx, banco, n, ctx.currentTime + 0.05 + n.t - note[0].t);

@@ -1,7 +1,7 @@
 /* L'Etna che suona · partitura
-   Trasforma un periodo di scosse in un elenco di note con il loro istante.
+   Trasforma un periodo di folate in un elenco di note con il loro istante.
    Qui non c'è audio: solo le scelte musicali, sempre uguali a parità di dati.
-   Le scelte sono tre: lo strumento che suona le scosse, un secondo strumento che gli risponde
+   Le scelte sono tre: lo strumento che suona le folate, un secondo strumento che gli risponde
    (se lo vuoi) e il ritmo che ci sta sotto.
    Il tempo è uno solo per tutta la musica: 90 battiti al minuto, in stile ambient. */
 (function (root) {
@@ -18,12 +18,12 @@
     dorica: [0, 2, 3, 5, 7, 9, 10]
   };
 
-  // voci: lo strumento per le scosse in superficie, a media profondità e profonde.
+  // voci: lo strumento per le folate in superficie, a media altezza e profonde.
   const tre = (voce) => [voce, voce, voce];
   Etna.STRUMENTI = {
-    orchestra: { nome: 'Orchestra', nota: 'Campane per le scosse vicine alla superficie, corde a media profondità, tamburo e coro per le più profonde.',
+    orchestra: { nome: 'Orchestra', nota: 'Campane per le folate vicine alla superficie, corde a media altezza, tamburo e coro per le più profonde.',
       scala: 'minore', voci: ['campana', 'corda', 'tamburo'], coroGrave: true, echi: 1, ritorni: 3 },
-    campane: { nome: 'Campane', nota: 'Solo campane, con una coda lunga. Più la scossa è profonda, più la campana è grande.',
+    campane: { nome: 'Campane', nota: 'Solo campane, con una coda lunga. Più la folata è profonda, più la campana è grande.',
       scala: 'minore', voci: tre('campana'), echi: 0.8, ritorni: 2 },
     corde: { nome: 'Corde', nota: 'Corde pizzicate su una scala frigia, dal colore mediterraneo.',
       scala: 'frigia', voci: tre('corda'), echi: 1.2, ritorni: 3 },
@@ -35,7 +35,7 @@
       scala: 'maggiore', voci: tre('carillon'), echi: 1.2, ritorni: 3 },
     percussioni: { nome: 'Legni e tamburi', nota: 'Solo percussioni: legni in superficie, tamburi sempre più gravi scendendo.',
       scala: 'minore', voci: ['legno', 'tamburo', 'tamburo'], echi: 0.8, ritorni: 2 },
-    acido: { nome: 'Synth acido', nota: 'Un sintetizzatore con il filtro che si apre e si richiude: più la scossa è forte, più si apre.',
+    acido: { nome: 'Synth acido', nota: 'Un sintetizzatore con il filtro che si apre e si richiude: più la folata è forte, più si apre.',
       scala: 'frigia', voci: tre('sintesi'), echi: 0.7, ritorni: 2 },
     velluto: { nome: 'Synth morbido', nota: 'Tappeti larghi e lenti, da colonna sonora.',
       scala: 'minore', voci: tre('velluto'), echi: 0.4, ritorni: 1 },
@@ -43,7 +43,7 @@
       scala: 'minore', voci: tre('quadra'), echi: 1, ritorni: 2 }
   };
 
-  Etna.STRUMENTI.marranzano = { nome: 'Marranzano', nota: 'Lo scacciapensieri siciliano: un bordone che vibra e cambia voce a ogni scossa.',
+  Etna.STRUMENTI.marranzano = { nome: 'Marranzano', nota: 'Lo scacciapensieri siciliano: un bordone che vibra e cambia voce a ogni folata.',
     scala: 'frigia', voci: tre('marranzano'), echi: 0.7, ritorni: 2 };
   Etna.STRUMENTI.friscaletto = { nome: 'Friscaletto', nota: 'Il flauto di canna siciliano, con il fiato e un leggero vibrato.',
     scala: 'dorica', voci: tre('friscaletto'), echi: 0.8, ritorni: 2 };
@@ -52,8 +52,8 @@
   // un numero è una nota del basso (il grado della scala). Vanno tutti a 90 battiti al minuto
   // e sono pensati morbidi e radi: è il suono (in suono.js) a tenerli lontani e ovattati.
   Etna.RITMI = {
-    nessuno: { nome: 'Nessuno', nota: 'Solo il respiro di fondo sotto le scosse.', fondo: 1 },
-    giorni: { nome: 'Battito dei giorni', nota: 'Un tocco morbido al giorno, più grave il lunedì.', fondo: 0.95, giorni: 0.7 },
+    nessuno: { nome: 'Nessuno', nota: 'Solo il respiro di fondo sotto le folate.', fondo: 1 },
+    giorni: { nome: 'Passo dei giorni', nota: 'Un tocco morbido al giorno, più grave il lunedì.', fondo: 0.95, giorni: 0.7 },
     techno: { nome: 'Techno', nota: 'Cassa morbida in quattro, un soffio in levare e un basso che pulsa piano.', fondo: 0.8,
       passi: { cassa: 'x...x...x...x...', chiuso: '..o...o...o...o.', basso: '..0...0...0...3.' } },
     house: { nome: 'House', nota: 'Cassa in quattro, battimani lontani e sonagli leggeri.', fondo: 0.8,
@@ -78,10 +78,10 @@
   const secondoDi = (opz) => (opz && opz.secondo && opz.secondo !== opz.strumenti && Etna.STRUMENTI[opz.secondo]) || null;
   const SECONDA = 0.75;
 
-  Etna.voce = function (strumenti, scossa) { return strumento(strumenti).voci[scossa.banda]; };
-  // Le voci che suonano una scossa: quella del primo strumento e, se è un'altra, quella del secondo.
-  Etna.voci = function (opz, scossa) {
-    const prima = strumento(opz.strumenti).voci[scossa.banda], S2 = secondoDi(opz), seconda = S2 ? S2.voci[scossa.banda] : prima;
+  Etna.voce = function (strumenti, folata) { return strumento(strumenti).voci[folata.banda]; };
+  // Le voci che suonano una folata: quella del primo strumento e, se è un'altra, quella del secondo.
+  Etna.voci = function (opz, folata) {
+    const prima = strumento(opz.strumenti).voci[folata.banda], S2 = secondoDi(opz), seconda = S2 ? S2.voci[folata.banda] : prima;
     return seconda === prima ? [prima] : [prima, seconda];
   };
 
@@ -100,20 +100,20 @@
   // Le note di un punto, suonate adesso: una per strumento. Il secondo strumento usa la scala del primo, così restano intonati.
   function insieme(opz, banda, u, forza, lato) {
     const S = strumento(opz.strumenti), S2 = secondoDi(opz), A = altezze(S), grado = A.grado(u), voce = S.voci[banda];
-    const nota = (v, f, strato) => ({ t: 0, voce: v, hz: A.di(v, u, grado), forza: f, lato, scossa: -1, ruolo: 'nota', breve: false, grado, strato });
+    const nota = (v, f, strato) => ({ t: 0, voce: v, hz: A.di(v, u, grado), forza: f, lato, folata: -1, ruolo: 'nota', breve: false, grado, strato });
     const note = [nota(voce, forza, 1)];
     if (S2 && S2.voci[banda] !== voce) note.push(nota(S2.voci[banda], forza * SECONDA, 2));
     return note;
   }
 
-  // Le note di un tocco sulla stampa: stessa regola delle scosse, l'altezza dipende da dove tocchi.
-  // u va da 0 (in alto, in superficie) a 1 (in basso, in profondità).
+  // Le note di un tocco sulla stampa: stessa regola delle folate, l'altezza dipende da dove tocchi.
+  // u va da 0 (in alto, in superficie) a 1 (in basso, in altezza).
   Etna.noteLibere = function (opz, u, lato, forza) { return insieme(opz, u < 0.316 ? 0 : u < 0.577 ? 1 : 2, u, forza || 0.7, lato || 0); };
-  // Le note di una scossa, da sole: le stesse che ha nel brano.
-  Etna.noteScossa = function (opz, scossa) { return insieme(opz, scossa.banda, scossa.u, scossa.forza, scossa.lato); };
+  // Le note di una folata, da sole: le stesse che ha nel brano.
+  Etna.noteFolata = function (opz, folata) { return insieme(opz, folata.banda, folata.u, folata.forza, folata.lato); };
   // Con un solo strumento.
   Etna.notaLibera = function (strumenti, u, lato, forza) { return Etna.noteLibere({ strumenti }, u, lato, forza)[0]; };
-  Etna.notaScossa = function (strumenti, scossa) { return Etna.noteScossa({ strumenti }, scossa)[0]; };
+  Etna.notaFolata = function (strumenti, folata) { return Etna.noteFolata({ strumenti }, folata)[0]; };
 
   // Il tempo del brano: sempre 90 battiti al minuto, quindi un sedicesimo ogni sesto di secondo.
   // Il battito dei giorni resta legato al calendario: un tocco al giorno; se i giorni corrono troppo, uno alla settimana o al mese.
@@ -127,7 +127,7 @@
     const S = strumento(opz.strumenti), S2 = secondoDi(opz), R = Etna.RITMI[opz.ritmo] || Etna.RITMI.nessuno;
     const D = opz.durata, seme = Math.abs(opz.seme | 0), A = altezze(S), note = [];
     // Il giro: 0 è il brano com'è, dal 1 in poi cambia un poco, sempre allo stesso modo per lo stesso giro.
-    // Le note delle scosse non si toccano mai (altezza, istante e volume sono i dati): cambia ciò che sta intorno.
+    // Le note delle folate non si toccano mai (altezza, istante e volume sono i dati): cambia ciò che sta intorno.
     const giro = Math.max(0, opz.variazione | 0);
     const dado = (a, b) => { const x = Math.sin((a + 1) * 12.9898 + (b + 1) * 78.233 + seme * 3.17 + giro * 41.13) * 43758.5453; return x - Math.floor(x); };
 
@@ -140,12 +140,12 @@
     const passoEco = sedicesimo * 3;   // gli echi tornano ogni mezzo secondo
     const baseRitorno = Math.min(3, Math.max(1, battito));
 
-    // Dopo una scossa forte la musica tace per un po'.
-    const silenzi = dati.scosse.filter((s) => s.zitta).map((s) => [s.p * D - 0.4, s.p * D + Math.min(6, Math.max(2.5, battito * 2))]);
+    // Dopo una folata forte la musica tace per un po'.
+    const silenzi = dati.folate.filter((s) => s.zitta).map((s) => [s.p * D - 0.4, s.p * D + Math.min(6, Math.max(2.5, battito * 2))]);
     const zitto = (t) => silenzi.some((w) => t >= w[0] && t <= w[1]);
 
-    // Con tante scosse il brano si asciuga da solo: meno echi, niente ritorni, note più corte.
-    const vive = dati.scosse.filter((s) => !s.zitta).length;
+    // Con tante folate il brano si asciuga da solo: meno echi, niente ritorni, note più corte.
+    const vive = dati.folate.filter((s) => !s.zitta).length;
     const echi = S.echi * (vive > 150 ? 0 : vive > 60 ? 0.5 : 1) * (R.ecoLungo ? 1.6 : 1), ritorni = vive > 40 ? 0 : S.ritorni, breve = vive > 80;
     const smorza = R.ecoLungo ? 0.76 : 0.68, figura = FIGURE[(seme + giro) % 4];
 
@@ -153,12 +153,12 @@
     const metti = (t, voce, altezza, forza, s, i, ruolo, strato, lato, libera) => {
       if (!libera) t = aggancia(t);
       if (t > fineNote || forza < 0.03 || zitto(t)) return;
-      note.push({ t, voce, hz: altezza, forza, lato: lato !== undefined ? lato : s ? s.lato : 0, scossa: i, ruolo, breve, strato: strato || 1 });
+      note.push({ t, voce, hz: altezza, forza, lato: lato !== undefined ? lato : s ? s.lato : 0, folata: i, ruolo, breve, strato: strato || 1 });
     };
 
-    dati.scosse.forEach((s, i) => {
+    dati.folate.forEach((s, i) => {
       const t = s.p * D;
-      if (s.zitta) { note.push({ t, voce: 'silenzio', hz: 0, forza: 0, lato: 0, scossa: i, ruolo: 'silenzio', breve, strato: 1 }); return; }
+      if (s.zitta) { note.push({ t, voce: 'silenzio', hz: 0, forza: 0, lato: 0, folata: i, ruolo: 'silenzio', breve, strato: 1 }); return; }
       const voce = S.voci[s.banda], grado = A.grado(s.u), voce2 = S2 && S2.voci[s.banda] !== voce ? S2.voci[s.banda] : null;
       metti(t, voce, A.di(voce, s.u, grado), s.forza, s, i, 'nota');
       // Il secondo strumento suona la stessa nota insieme al primo, un po' più piano.
@@ -177,7 +177,7 @@
         if (t + r * periodo > (opz.ripeti ? lunghezza : D) - 0.5) break;
         metti(t + r * periodo, voce, A.di(voce, s.u, grado + (r % 2 ? 0 : figura[1])), s.forza * Math.pow(0.5, r), s, i, 'ritorno');
       }
-      if (R.passi && s.forza > 0.65) metti(t, 'piattone', 5000, s.forza * 0.7, s, i, 'ritmo');   // un soffio lungo sulle scosse più forti
+      if (R.passi && s.forza > 0.65) metti(t, 'piattone', 5000, s.forza * 0.7, s, i, 'ritmo');   // un soffio lungo sulle folate più forti
     });
 
     if (R.giorni) {
