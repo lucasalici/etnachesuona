@@ -53,7 +53,7 @@
   // e sono pensati morbidi e radi: è il suono (in suono.js) a tenerli lontani e ovattati.
   Etna.RITMI = {
     nessuno: { nome: 'Nessuno', nota: 'Solo il respiro di fondo sotto le scosse.', fondo: 1 },
-    giorni: { nome: 'Battito dei giorni', nota: 'Un tocco morbido al giorno, più grave il lunedì.', fondo: 0.95, giorni: 0.7 },
+    giorni: { nome: 'Passo dei giorni', nota: 'Un tocco morbido al giorno, più grave il lunedì.', fondo: 0.95, giorni: 0.7 },
     techno: { nome: 'Techno', nota: 'Cassa morbida in quattro, un soffio in levare e un basso che pulsa piano.', fondo: 0.8,
       passi: { cassa: 'x...x...x...x...', chiuso: '..o...o...o...o.', basso: '..0...0...0...3.' } },
     house: { nome: 'House', nota: 'Cassa in quattro, battimani lontani e sonagli leggeri.', fondo: 0.8,

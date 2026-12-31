@@ -232,7 +232,7 @@
     }
     vita.suona = !!esecuzione;
     vita.eta = ora - tBattito; vita.battito = esecuzione ? Math.exp(-Math.max(0, vita.eta) * 6) : 0;
-    vita.scuoti = esecuzione ? fScuoti * Math.exp(-Math.max(0, ora - tScuoti) * 5) : 0;
+    vita.scuoti = 0;   // la stampa non sobbalza
     if (vita.scuoti < 0.01) vita.scuoti = 0;
     const m = Etna.misura();
     vita.volume += (m.volume - vita.volume) * 0.3; vita.bassi += (m.bassi - vita.bassi) * 0.3;

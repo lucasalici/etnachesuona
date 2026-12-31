@@ -430,7 +430,7 @@
     /* ---------- Materico ---------- */
     materico: {
       nome: 'Materico',
-      nota: 'Colore spesso e crosta: la montagna è una massa ruvida, e ogni soffio la crepa.',
+      nota: 'Colore spesso e crosta: la montagna è una massa ruvida, e ogni soffio ci lascia un segno.',
       scuote: 1.7,
       modello(sc) {
         const z = sc.zona;
